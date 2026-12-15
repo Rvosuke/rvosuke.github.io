@@ -14,7 +14,7 @@ from reportlab.pdfgen.canvas import Canvas
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = A4
 LEFT, TEXT, RIGHT = 36, 136, WIDTH - 36
-INK, GREY, BLUE = '#142032', '#405068', '#1554ad'
+INK, GREY, BLUE, AWARD = '#142032', '#405068', '#1554ad', '#a03d20'
 SITE = 'https://baizey.rvosuke.com/'
 JUN = 'https://people.ucas.ac.cn/~xiaojun?language=en'
 ZHOU = 'https://kaichen-z.github.io/'
@@ -115,9 +115,11 @@ def create_cv():
 
     section(373, 'Publications and Preprints', '* Equal contribution')
     works = json.loads((ROOT / 'publications.json').read_text(encoding='utf-8'))
+    stream = next(work for work in works if work['id'] == 'stream3d')
+    award = stream['distinction'][0]
     labels = {
         'kiwi': ('arXiv', 'Preprint'),
-        'stream3d': ('CVPR Workshop', ''),
+        'stream3d': ('ECCV Workshop', 'OpenSUN3D'),
         'seeu': ('ECCV Workshop', '3DWM'),
         'lim': ('SSRN', 'Preprint'),
         'graphsplat': ('ACM Multimedia', 'Oral'),
@@ -127,7 +129,11 @@ def create_cv():
     for paper in works:
         venue, detail = labels[paper['id']]
         label(y, venue, str(paper['year']) + (' · ' + detail if detail else ''))
-        line(TEXT, y, paper['title'], 'Bold', 9.9, INK, paper['links']['paper'])
+        end = line(TEXT, y, paper['title'], 'Bold', 9.9, INK, paper['links']['paper'])
+        if paper['id'] == 'stream3d':
+            if end + 8 + pdfmetrics.stringWidth(award, 'Bold', 8.5) > RIGHT:
+                raise ValueError('Insufficient space for the Stream3D award label')
+            line(RIGHT, y, award, 'Bold', 8.5, AWARD, stream['distinctionUrl'], align='right')
         x = TEXT
         for i, name in enumerate(paper['authors']):
             if i:
@@ -147,8 +153,8 @@ def create_cv():
 
     section(y+79, 'Selected Honors')
     label(y+100, 'OpenSUN3D')
-    line(TEXT, y+100, 'Stream3D, Award Candidate at the ECCV 2026 OpenSUN3D Workshop', color=BLUE,
-         url='https://opensun3d.github.io/#winners')
+    venue = stream['venue'][0].format(year=stream['year'])
+    line(TEXT, y+100, f'{stream["name"]} · {venue} · {award}', color=BLUE, url=stream['distinctionUrl'])
     label(y+119, 'UCAS')
     line(TEXT, y+119, 'Merit Student Award, 2026')
     label(y+138, 'National First Prize')

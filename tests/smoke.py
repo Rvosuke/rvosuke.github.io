@@ -93,6 +93,10 @@ def responsive(page, base):
         assert page.locator('nav a[aria-current]').get_attribute('href') == '#about'
         assert page.locator('.site-header').evaluate('e => getComputedStyle(e).position') == 'sticky'
         assert page.locator('.profile-links a').count() == 4
+        for item in (page.locator('#stream3d .venue'), page.locator('.honors li').filter(has_text='Stream3D')):
+            expect(item).to_contain_text('ECCV Workshop 2026')
+            expect(item.locator('.distinction')).to_have_text('Award Candidate')
+            expect(item.locator('a')).to_have_attribute('href', 'https://opensun3d.github.io/#winners')
         for width in SIZES:
             viewport(page, width)
             loaded(page)
@@ -281,18 +285,22 @@ def dialogs(page, base):
         bib = dialog.locator('pre').inner_text()
         assert work['bib']['key'] in bib and work['title'] in bib
         assert ' and '.join(work['authors']) in bib and work['links']['paper'] in bib
+        if work['id'] == 'stream3d':
+            assert 'booktitle = {ECCV Workshop' in bib and 'OpenSUN3D' in bib
+            assert 'note = {Award Candidate}' in bib and 'CVPR' not in bib
         dialog.locator('.close').click()
     if BROWSER == 'chromium':
         page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
         page.locator('.language').click()
-        page.locator('#kiwi .cite').click()
+        page.locator('#stream3d .cite').click()
         bib = dialog.locator('pre').inner_text()
+        assert 'ECCV Workshop' in bib and 'Award Candidate' in bib
         dialog.locator('.citation-actions button').click()
         expect(dialog.locator('.citation-actions button')).to_have_text('已复制')
         assert page.evaluate('navigator.clipboard.readText()') == bib
         with page.expect_download() as download:
             dialog.locator('a[download]').click()
-        assert download.value.suggested_filename == 'kiwi.bib'
+        assert download.value.suggested_filename == 'stream3d.bib'
         assert download.value.path().read_text(encoding='utf-8').strip() == bib
         page.mouse.click(5, 5)
         expect(dialog).not_to_be_visible()

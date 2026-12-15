@@ -13,7 +13,7 @@ Open [the homepage](http://127.0.0.1:8000/) or use [English](http://127.0.0.1:80
 ## Update the site
 
 - Edit both language versions of the introduction, contact links, experience, education, service and honors in [index.html](index.html).
-- Edit [publications.json](publications.json) for the paper list. The array sets the display order. A venue label uses `{year}` for the publication year. The optional `equal` value counts the authors sharing first authorship from the start of the list.
+- Edit [publications.json](publications.json) for the paper list. The array sets the display order. A venue label uses `{year}` for the publication year. The optional `equal` value counts the authors sharing first authorship from the start of the list. Use `distinction` for an award or presentation label and `distinctionUrl` for its official announcement. Add `bib.note` if the distinction should also appear in the citation.
 - Put local media in [assets/papers](assets/papers/) and document its origin in [sources.json](assets/papers/sources.json). The three media fields are the filename, original width and height. A matching `-thumb.webp` file loads in the list. The full figure or optional video opens on demand.
 - Edit [styles.css](styles.css), [site.js](site.js) and [orbit.js](orbit.js) at the repository root. The [design notes](docs/design.md) cover the layout, type and controls.
 

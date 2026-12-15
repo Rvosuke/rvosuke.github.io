@@ -190,7 +190,7 @@ nav a[aria-current]::after { transform: scaleX(1); }
 .bio a, .bio strong, .bio span { white-space: nowrap; }
 .bio a, .honors a, .entries a { font-weight: 500; }
 .bio a:hover, .honors a:hover, .entries a:hover, .resources > :hover, footer a:hover,
-.citation-actions a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.citation-actions a:hover, a.distinction:hover { text-decoration: underline; text-underline-offset: .2em; }
 .portrait {
   grid-area: portrait;
   position: relative;
@@ -309,7 +309,7 @@ nav a[aria-current]::after { transform: scaleX(1); }
 .authors strong { white-space: nowrap; }
 sup { vertical-align: baseline; position: relative; top: -.22em; font-weight: 600; font-size: .86em; }
 .venue { margin-top: 2px; color: var(--muted); font-size: .92rem; font-weight: 550; }
-.distinction { color: var(--award); font-weight: 650; }
+.distinction { display: inline-block; color: var(--award); font-weight: 650; }
 .distinction::before { content: "·"; color: var(--muted); margin-right: .25em; }
 .summary { margin-top: 8px; color: var(--muted); }
 :lang(zh-CN) .summary { line-height: 1.8; }
@@ -507,6 +507,7 @@ dialog pre {
   .filter-select svg { width: 15px; }
 }
 @media (max-width: 380px) {
+  .venue { font-size: .875rem; }
   .profile-links a { font-size: .865rem; }
   .profile-links svg { display: none; }
   .section-heading h2 { font-size: 1.58rem; }

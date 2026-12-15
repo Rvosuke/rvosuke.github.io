@@ -36,7 +36,9 @@
     "authors": ["Kaichen Zhou", "Zeyang Bai", "Xinhai Chang", "Mengyu Wang", "Paul Pu Liang", "Fangneng Zhan"],
     "equal": 3,
     "year": 2026,
-    "venue": ["CVPR {year} Workshop", "CVPR {year} 研讨会"],
+    "venue": ["ECCV Workshop {year}", "ECCV Workshop {year}"],
+    "distinction": ["Award Candidate", "Award Candidate"],
+    "distinctionUrl": "https://opensun3d.github.io/#winners",
     "summary": [
       "Stream3D keeps the most informative views in a fixed-size memory, so a 3D generator can process long video streams without retraining.",
       "Stream3D 在固定容量的记忆中保留信息量最大的视角，让已有的三维生成模型无需重新训练就能处理长视频流。"
@@ -52,7 +54,8 @@
     "bib": {
       "type": "inproceedings",
       "key": "zhou2026stream3d",
-      "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops"
+      "booktitle": "ECCV Workshop on Open-World 3D Scene Understanding and Representations (OpenSUN3D)",
+      "note": "Award Candidate"
     }
   },
   {

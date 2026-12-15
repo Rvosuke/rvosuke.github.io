@@ -65,7 +65,11 @@ def paper(work):
     venue = bilingual(label.format(year=work['year']) for label in work['venue'])
     distinction = ''
     if 'distinction' in work:
-        distinction = f' <span class="distinction">{bilingual(work["distinction"])}</span>'
+        label = bilingual(work['distinction'])
+        if 'distinctionUrl' in work:
+            distinction = f' <a class="distinction" href="{escape(work["distinctionUrl"])}">{label}</a>'
+        else:
+            distinction = f' <span class="distinction">{label}</span>'
     context = f'<span class="sr-only"> ({escape(work["name"])})</span>'
     links = '\n                '.join(
         f'<a href="{escape(url)}">{bilingual(LINKS[label])}{context}</a>'
