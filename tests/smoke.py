@@ -87,6 +87,8 @@ def responsive(page, base):
         assert not page.evaluate('window.legacyCachedAsset')
         assert page.title() == title
         assert page.locator('.bio.' + lang).is_visible()
+        expect(page.locator('.mark')).to_have_accessible_name(
+            'Zeyang Bai · Home' if lang == 'en' else '白泽阳 · 首页')
         assert page.locator('.paper').count() == len(PAPERS)
         assert page.locator('nav a[aria-current]').get_attribute('href') == '#about'
         assert page.locator('.site-header').evaluate('e => getComputedStyle(e).position') == 'sticky'
@@ -111,6 +113,27 @@ def responsive(page, base):
         }))""")
         assert page.evaluate('[...document.images].every(i => i.alt && i.naturalWidth)')
     print(f'PASS {2 * len(SIZES)} bilingual layouts, local images and legacy asset cache', flush=True)
+
+
+def site_icons(page):
+    # Check the background, the opening in the R, the gap between its legs and the stem.
+    for url in page.evaluate("""() => [document.querySelector('.mark img').src,
+                                       document.querySelector('link[rel="icon"]').href]"""):
+        assert url.endswith('.svg')
+        samples = page.evaluate("""async url => {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0);
+            return [[0,0], [.55,.31], [.5,.86], [.18,.46]].map(([x,y]) =>
+                ctx.getImageData(x*canvas.width, y*canvas.height, 1, 1).data[3]);
+        }""", url)
+        assert samples == [0, 0, 0, 255], (url, samples)
+    print('PASS transparent header logo and favicon', flush=True)
 
 
 def publications(page, base):
@@ -190,6 +213,9 @@ def navigation(page, base):
     page.locator('nav [href="#publications"]').click()
     expect(menu).to_have_attribute('aria-expanded', 'false')
     assert page.locator('#publications').bounding_box()['y'] >= 55
+    page.locator('.mark').click()
+    expect(page.locator('nav a').first).to_have_attribute('aria-current', 'location')
+    assert page.url.endswith('#about')
     menu.click()
     viewport(page, 1280)
     expect(menu).to_have_attribute('aria-expanded', 'false')
@@ -332,6 +358,7 @@ def run():
             page = context.new_page()
             page.set_default_timeout(7000)
             responsive(page, base)
+            site_icons(page)
             assert not any(url.endswith('.mp4') for url in requests)
             cv = context.request.get(base + '/' + page.locator('[type="application/pdf"]').get_attribute('href'))
             assert cv.ok and cv.body().startswith(b'%PDF')

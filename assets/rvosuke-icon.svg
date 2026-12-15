@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">Rvosuke</title>
+  <path fill="#090a10" fill-rule="evenodd" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" d="M7 3H39C50 3 57 10 57 19V26Q57 33 47 37L54 53H58V61H42L33 40H27V61H7V53H10V12H7ZM27 12V31H38Q43 31 43 26V17Q43 12 38 12Z"/>
+  <path fill="#fff" d="M11 5H26C21 8 15 12 10 17L16 8 10 12ZM25 7 19 20 25 13V28L23 26Q16 21 13 27L12 22 8 24Q15 15 25 7ZM13 28Q19 35 25 27V39Q16 36 13 28ZM15 27Q18 23 22 27 19 31 15 27ZM11 52 17 45 23 41V46L17 49 25 55V59ZM38 40 46 38 48 42 40 45ZM42 50 50 47 51 50 44 54ZM30 6H42V9H30ZM47 14H50V28H47Z"/>
+  <circle fill="#090a10" cx="18.7" cy="26.4" r="1.9"/>
+</svg>

@@ -8,6 +8,7 @@ The introduction answers who Zeyang is, whom he has worked with and what he stud
 - A publication pairs its media with a title, complete author list, venue, short explanation and resource links. Below 601 px its title and authors come first, followed by the media, description and links.
 - Newsreader sets the English name and section headings. DM Sans sets body text, paper titles and controls. The Chinese name uses a three-character Ma Shan Zheng subset. System CJK fonts handle the remaining Chinese text. The local font files and SIL Open Font Licenses live in [assets/fonts](../assets/fonts/).
 - Light mode uses dark navy on white and blue links. The dark palette follows the system preference on the first visit. An explicit choice takes priority. The print styles use a white page and omit navigation and interactive controls.
+- The [header logo](../assets/rvosuke.svg) traces the black-and-white R from Rvosuke’s GitHub avatar. Both the outer background and the opening in the R are transparent. The [favicon](../assets/rvosuke-icon.svg) uses fewer details to remain legible at 16 px.
 - The [social preview](../assets/share.png) is a 1200 × 630 rendering of the site identity. Update it when the profile or affiliation changes.
 
 ## Interaction

@@ -131,7 +131,7 @@ main, main :is([id], a, button, select), footer a { scroll-margin-top: calc(var(
 .header-inner, nav, .tools, .language, .icon-button, .mark, nav a { display: flex; align-items: center; }
 .header-inner { height: var(--header); gap: 30px; color: var(--body); }
 .mark { margin-right: auto; min-width: 44px; min-height: 44px; }
-.mark img { width: 36px; transition: transform .25s ease; }
+.mark img { width: 38px; transition: transform .25s ease; }
 .mark:hover img { transform: translateY(-2px); }
 nav { gap: clamp(1.4rem, 2.5vw, 2.15rem); font-size: .96rem; font-weight: 520; height: 100%; }
 nav a { position: relative; color: inherit; height: 100%; }
