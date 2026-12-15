@@ -1,91 +1,409 @@
-<!DOCTYPE html>
-<html lang="en" data-release="13a759c610d8" data-page="home">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05070a">
-  <meta name="description" content="Zeyang Bai explores 3D reconstruction, generation, world models and spatial intelligence.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Zeyang Bai is a master’s student at UCAS working on 3D reconstruction, sequential 3D generation and world models for robot manipulation.">
+  <meta name="author" content="Zeyang Bai">
   <title>Zeyang Bai</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%236de7f2' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='28' ry='11' fill='none' stroke='%235d9fff' stroke-width='2' transform='rotate(-28 32 32)'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23edf6f8'/%3E%3C/svg%3E">
-
-  <link rel="stylesheet" href="assets/site/styles.b5dee9f269a2.css">
+  <link rel="canonical" href="https://baizey.rvosuke.com/">
+  <link rel="alternate" hreflang="en" href="https://baizey.rvosuke.com/?lang=en">
+  <link rel="alternate" hreflang="zh" href="https://baizey.rvosuke.com/?lang=zh">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Zeyang Bai · 白泽阳">
+  <meta property="og:description" content="3D vision and embodied AI at the University of Chinese Academy of Sciences.">
+  <meta property="og:url" content="https://baizey.rvosuke.com/">
+  <meta property="og:image" content="https://baizey.rvosuke.com/assets/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zeyang Bai (白泽阳), master’s student at UCAS researching 3D vision and robot manipulation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Zeyang Bai",
+      "alternateName": "白泽阳",
+      "url": "https://baizey.rvosuke.com/",
+      "image": "https://baizey.rvosuke.com/assets/portrait.webp",
+      "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Chinese Academy of Sciences"},
+      "alumniOf": {"@type": "CollegeOrUniversity", "name": "Central South University"},
+      "sameAs": ["https://github.com/Rvosuke", "https://scholar.google.com/citations?user=0zge9IYAAAAJ"]
+    }
+  </script>
+  <script>
+    // Apply preferences before painting. Old bookmarks and language choices still work.
+    (() => {
+      const html = document.documentElement;
+      let language = new URLSearchParams(location.search).get('lang');
+      let theme;
+      try {
+        if (language !== 'en' && language !== 'zh') {
+          language = localStorage.getItem('orbit-language') || localStorage.getItem('lang');
+        }
+        theme = localStorage.getItem('theme');
+      } catch {}
+      if (language !== 'en' && language !== 'zh') language = /^zh/i.test(navigator.language) ? 'zh' : 'en';
+      html.lang = language === 'zh' ? 'zh-CN' : 'en';
+      html.dataset.theme = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/site/styles.9ead714095e1.css">
+  <script defer src="assets/site/site.28730f92a8c4.js"></script>
+  <script defer src="assets/site/orbit.e3604de13ef3.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
-  <header class="site-header" data-header>
-    <a class="brand" href="index.html" aria-label="Zeyang Bai home"><span class="brand-orbit" aria-hidden="true"></span><span data-i18n="common.name">Zeyang Bai</span></a>
-    <button class="menu-toggle" type="button" data-menu-toggle aria-controls="primary-navigation" aria-expanded="false"><span class="sr-only" data-i18n="common.menu">Open navigation</span><span></span><span></span></button>
-    <nav id="primary-navigation" class="site-nav" data-nav aria-label="Primary navigation">
-      <a class="is-active" aria-current="page" href="index.html" data-i18n="nav.home">Index</a>
-      <a href="research.html" data-i18n="nav.research">Research</a>
-      <a href="about.html" data-i18n="nav.about">About</a>
-      <button class="language-switch" type="button" data-language-switch data-i18n="nav.language">中文</button>
-    </nav>
+  <a class="skip" href="#main"><span class="en">Skip to content</span><span class="zh">跳到正文</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="mark" href="#about"><img width="38" height="38" src="assets/mark.svg" alt="Zeyang Bai · 白泽阳"></a>
+      <nav id="navigation" aria-label="Navigation" data-label-zh="网站导航">
+        <a href="#about" aria-current="location"><span class="en">About</span><span class="zh">简介</span></a>
+        <a href="#publications"><span class="en">Publications</span><span class="zh">论文</span></a>
+        <a href="#experience"><span class="en">Experience</span><span class="zh">经历</span></a>
+        <a href="#service"><span class="en">Service</span><span class="zh">学术服务</span></a>
+      </nav>
+      <div class="tools js-only">
+        <button class="language" type="button" data-language-switch>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M2.7 12h18.6M12 2.7c-5.2 4.4-5.2 14.2 0 18.6 5.2-4.4 5.2-14.2 0-18.6Z"/></svg>
+          <span class="en" lang="zh-CN">中文</span><span class="zh" lang="en">EN</span>
+        </button>
+        <button class="icon-button theme" type="button" aria-pressed="false" aria-label="Dark mode" data-label-zh="深色模式">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.3A9 9 0 0 1 9.7 3.4 9 9 0 1 0 20.6 14.3Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
+        </button>
+        <button class="icon-button menu" type="button" aria-label="Menu" data-label-zh="菜单" aria-controls="navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main id="main">
-    <div class="spatial-stage" aria-hidden="true">
-      <canvas id="orbit-canvas"></canvas>
-      <div class="orbit-fallback"><span></span><span></span><span></span></div>
+  <main class="wrap" id="main">
+    <section id="about" class="profile" aria-labelledby="name">
+      <h1 id="name"><span class="latin-name" lang="en">Zeyang Bai</span> <span class="chinese-name" lang="zh-CN">白泽阳</span></h1>
+      <div class="portrait">
+        <canvas aria-hidden="true" id="field"></canvas>
+        <div class="portrait-frame">
+          <img src="assets/portrait.webp" width="600" height="840" alt="Zeyang Bai" data-alt-zh="白泽阳" fetchpriority="high">
+        </div>
+      </div>
+      <div class="bio en" lang="en">
+        <p>I’m a master’s student at the University of Chinese Academy of Sciences (UCAS), advised by <a href="https://people.ucas.ac.cn/~xiaojun?language=en">Prof. Jun Xiao</a>. I’ve worked with <a href="https://kaichen-z.github.io/">Kaichen Zhou</a> at MIT and <a href="https://fnzhan.com/">Prof. Fangneng Zhan</a> at HKUST.</p>
+        <p>I study how machines infer structure from images. My work spans <span>sparse-view</span> <strong>3D reconstruction</strong>, sequential <strong>3D generation</strong> and <strong>world models</strong> for robot manipulation.</p>
+      </div>
+      <div class="bio zh" lang="zh-CN">
+        <p>我在中国科学院大学人工智能学院读硕士，师从<a href="https://people.ucas.ac.cn/~xiaojun">肖俊教授</a>。科研实习期间，我与麻省理工学院的 <a href="https://kaichen-z.github.io/" lang="en">Kaichen Zhou</a> 和香港科技大学的<a href="https://fnzhan.com/">占方能教授</a>合作。</p>
+        <p>我研究机器如何从图像中推断三维结构，主要做稀疏视角下的<strong>三维重建</strong>和序列式<strong>三维生成</strong>。我也在探索如何让机器人只在关键时刻用<strong>世界模型</strong>预测动作结果。</p>
+      </div>
+      <div id="contact" class="profile-links">
+        <a href="mailto:zeyangbai.rvo@gmail.com" title="zeyangbai.rvo@gmail.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6a1.6 1.6 0 0 0 2 0l8-6"/></svg>
+          <span class="en">Email</span><span class="zh">邮箱</span>
+        </a>
+        <a href="https://scholar.google.com/citations?user=0zge9IYAAAAJ&amp;hl=en">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m1 8.2 11-5.1 11 5.1-11 5.1-11-5.1Zm4 2v6.1c4.6 3.9 9.4 3.9 14 0v-6.1M22 9v6"/></svg>
+          <span class="en">Google Scholar</span><span class="zh">谷歌学术</span>
+        </a>
+        <a href="https://github.com/Rvosuke">
+          <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.1.79-.25.79-.55V20.5c-3.21.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.69 0-1.26.45-2.29 1.19-3.1-.12-.3-.51-1.47.12-3.06 0 0 .97-.31 3.16 1.19a10.85 10.85 0 0 1 5.74 0c2.2-1.5 3.16-1.19 3.16-1.19.64 1.59.24 2.76.12 3.06.75.81 1.2 1.84 1.2 3.1 0 4.42-2.71 5.4-5.28 5.69.41.36.78 1.06.78 2.14v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>
+          GitHub
+        </a>
+        <a href="assets/Zeyang-Bai-CV.pdf" type="application/pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V9Zm0 0v7h7M8 13h8m-8 4h6"/></svg>
+          <span class="en">CV</span><span class="zh">简历</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="publications" aria-labelledby="pub-heading">
+      <div class="section-heading">
+        <h2 id="pub-heading"><span class="en">Publications</span><span class="zh">研究论文</span></h2>
+        <div class="filters js-only" role="group" aria-label="Filter by topic" data-label-zh="按研究方向筛选">
+          <button type="button" data-filter="all" aria-pressed="true"><span class="en">All</span><span class="zh">全部</span></button>
+          <button type="button" data-filter="robotics" aria-pressed="false"><span class="en">Robotics</span><span class="zh">机器人</span></button>
+          <button type="button" data-filter="generation" aria-pressed="false"><span class="en">3D Generation</span><span class="zh">三维生成</span></button>
+          <button type="button" data-filter="reconstruction" aria-pressed="false"><span class="en">3D Reconstruction</span><span class="zh">三维重建</span></button>
+          <button type="button" data-filter="vision" aria-pressed="false"><span class="en">Segmentation</span><span class="zh">图像分割</span></button>
+        </div>
+        <label class="filter-select js-only">
+          <span class="sr-only en">Filter by topic</span><span class="sr-only zh">按研究方向筛选</span>
+          <select id="topic"></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+      </div>
+      <p class="sr-only" role="status" id="filter-status"></p>
+      <div class="papers">
+        <!-- publications:start -->
+        <article id="kiwi" class="paper" data-topic="robotics" data-name="KIWI" aria-labelledby="kiwi-title">
+          <header class="paper-meta">
+            <h3 id="kiwi-title" lang="en"><a href="https://arxiv.org/abs/2612.08995">KIWI: An Adaptive Robot Policy with Key-Interval World Imagination</a></h3>
+            <p class="authors" lang="en"><strong>Zeyang&nbsp;Bai</strong><sup>*</sup>, Kaichen&nbsp;Zhou<sup>*</sup>, Xinhai&nbsp;Chang, Feng&nbsp;Chen, Nan&nbsp;Huang, Mengyu&nbsp;Wang, Fangneng&nbsp;Zhan</p>
+            <p class="venue"><span class="en">arXiv preprint, 2026</span><span class="zh">arXiv 预印本，2026</span></p>
+          </header>
+          <a class="teaser video" href="assets/papers/kiwi.mp4" aria-haspopup="dialog">
+            <img src="assets/papers/kiwi-poster.webp" width="640" height="400" alt="A robot arm tips a carton to water a plant in the DexJoCo simulator." data-alt-zh="在 DexJoCo 仿真环境中，机械臂拿起纸盒给植物浇水。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Play video</span><span class="zh">播放视频</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4.4 20 12 7 19.6Z"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">KIWI learns when to run a world model during manipulation. On RoboTwin 2.0, it cuts the extra latency of always-on prediction by 55%.</span><span class="zh">KIWI 让机器人在操作中判断何时需要预测未来。在 RoboTwin 2.0 上，相比每一步都调用世界模型，额外延迟减少了 55%。</span></p>
+            <div class="resources">
+                <a href="https://arxiv.org/abs/2612.08995"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (KIWI)</span></a>
+                <a href="https://baizey.rvosuke.com/kiwi/"><span class="en">Project</span><span class="zh">项目</span><span class="sr-only"> (KIWI)</span></a>
+                <a href="https://github.com/Rvosuke/kiwi"><span class="en">Code</span><span class="zh">代码</span><span class="sr-only"> (KIWI)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (KIWI)</span></button>
+            </div>
+            <template class="bib">@misc{bai2026kiwi,
+  title = {{KIWI: An Adaptive Robot Policy with Key-Interval World Imagination}},
+  author = {Zeyang Bai and Kaichen Zhou and Xinhai Chang and Feng Chen and Nan Huang and Mengyu Wang and Fangneng Zhan},
+  year = {2026},
+  eprint = {2612.08995},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.08995}
+}</template>
+          </div>
+        </article>
+        <article id="stream3d" class="paper" data-topic="generation" data-name="Stream3D" aria-labelledby="stream3d-title">
+          <header class="paper-meta">
+            <h3 id="stream3d-title" lang="en"><a href="https://arxiv.org/abs/2605.21472">Stream3D: Sequential Multi-View 3D Generation via Evidential Memory</a></h3>
+            <p class="authors" lang="en">Kaichen&nbsp;Zhou<sup>*</sup>, <strong>Zeyang&nbsp;Bai</strong><sup>*</sup>, Xinhai&nbsp;Chang<sup>*</sup>, Mengyu&nbsp;Wang, Paul&nbsp;Pu&nbsp;Liang, Fangneng&nbsp;Zhan</p>
+            <p class="venue"><span class="en">CVPR 2026 Workshop</span><span class="zh">CVPR 2026 研讨会</span></p>
+          </header>
+          <a class="teaser video" href="assets/papers/stream3d.mp4" aria-haspopup="dialog">
+            <img src="assets/papers/stream3d-poster.webp" width="640" height="400" alt="A full rotation of the vintage car reconstructed by Stream3D." data-alt-zh="Stream3D 重建的红色老爷车，环绕展示各个视角。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Play video</span><span class="zh">播放视频</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4.4 20 12 7 19.6Z"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">Stream3D keeps the most informative views in a fixed-size memory, so a 3D generator can process long video streams without retraining.</span><span class="zh">Stream3D 在固定容量的记忆中保留信息量最大的视角，让已有的三维生成模型无需重新训练就能处理长视频流。</span></p>
+            <div class="resources">
+                <a href="https://arxiv.org/abs/2605.21472"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (Stream3D)</span></a>
+                <a href="https://stream-3d.github.io/stream3d.github.io/"><span class="en">Project</span><span class="zh">项目</span><span class="sr-only"> (Stream3D)</span></a>
+                <a href="https://github.com/kaichen-z/STREAM3D"><span class="en">Code</span><span class="zh">代码</span><span class="sr-only"> (Stream3D)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (Stream3D)</span></button>
+            </div>
+            <template class="bib">@inproceedings{zhou2026stream3d,
+  title = {{Stream3D: Sequential Multi-View 3D Generation via Evidential Memory}},
+  author = {Kaichen Zhou and Zeyang Bai and Xinhai Chang and Mengyu Wang and Paul Pu Liang and Fangneng Zhan},
+  year = {2026},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops},
+  url = {https://arxiv.org/abs/2605.21472}
+}</template>
+          </div>
+        </article>
+        <article id="seeu" class="paper" data-topic="reconstruction" data-name="SeeU" aria-labelledby="seeu-title">
+          <header class="paper-meta">
+            <h3 id="seeu-title" lang="en"><a href="https://arxiv.org/abs/2608.22740">Seeing the Unseen: Semantic-in-Gaussian for Sparse-View 3D Generalization</a></h3>
+            <p class="authors" lang="en"><strong>Zeyang&nbsp;Bai</strong>, Yunpeng&nbsp;Wang, Yunbiao&nbsp;Wang, Jun&nbsp;Xiao</p>
+            <p class="venue"><span class="en">ECCV 2026 Workshop (3DWM)</span><span class="zh">ECCV 2026 3DWM 研讨会</span></p>
+          </header>
+          <a class="teaser figure" href="assets/papers/seeu.webp" aria-haspopup="dialog">
+            <img src="assets/papers/seeu-thumb.webp" width="1388" height="504" alt="SeeU and three other methods reconstruct a window from sparse views. The error maps highlight areas outside the input views." data-alt-zh="SeeU 和另外三种方法通过稀疏视角重建窗户，误差图展示了输入视角未覆盖的区域。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Enlarge figure</span><span class="zh">放大图片</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">SeeU uses uncertainty in cross-view matching to locate partially visible surfaces, then refines their geometry with semantic cues.</span><span class="zh">SeeU 根据跨视角匹配的不确定性，找出仅在部分视角中可见的表面，再用语义线索细化几何结构。</span></p>
+            <div class="resources">
+                <a href="https://arxiv.org/abs/2608.22740"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (SeeU)</span></a>
+                <a href="https://arxiv.org/pdf/2608.22740">PDF<span class="sr-only"> (SeeU)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (SeeU)</span></button>
+            </div>
+            <template class="bib">@inproceedings{bai2026seeu,
+  title = {{Seeing the Unseen: Semantic-in-Gaussian for Sparse-View 3D Generalization}},
+  author = {Zeyang Bai and Yunpeng Wang and Yunbiao Wang and Jun Xiao},
+  year = {2026},
+  booktitle = {European Conference on Computer Vision (ECCV) Workshop on 3DWM},
+  url = {https://arxiv.org/abs/2608.22740}
+}</template>
+          </div>
+        </article>
+        <article id="lim" class="paper" data-topic="reconstruction" data-name="LiM" aria-labelledby="lim-title">
+          <header class="paper-meta">
+            <h3 id="lim-title" lang="en"><a href="https://doi.org/10.2139/ssrn.7412570">Less is More: Fewer Gaussians for Better and Faster Rendering</a></h3>
+            <p class="authors" lang="en"><strong>Zeyang&nbsp;Bai</strong>, Yunbiao&nbsp;Wang, Jun&nbsp;Xiao</p>
+            <p class="venue"><span class="en">SSRN preprint, 2026</span><span class="zh">SSRN 预印本，2026</span></p>
+          </header>
+          <a class="teaser figure" href="assets/papers/lim.webp" aria-haspopup="dialog">
+            <img src="assets/papers/lim-thumb.webp" width="1139" height="539" alt="A house rendered with MVSplat and DepthSplat, before and after merging duplicate Gaussians with LiM." data-alt-zh="MVSplat 和 DepthSplat 使用 LiM 合并冗余高斯前后的建筑渲染效果。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Enlarge figure</span><span class="zh">放大图片</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">LiM merges Gaussians that represent the same surface point across views. On RealEstate10K, it improves image quality and speeds up rendering by up to 1.6×.</span><span class="zh">LiM 合并不同视角下对应同一表面点的高斯，在 RealEstate10K 上提升图像质量，渲染速度最高达到原来的 1.6 倍。</span></p>
+            <div class="resources">
+                <a href="https://doi.org/10.2139/ssrn.7412570"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (LiM)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (LiM)</span></button>
+            </div>
+            <template class="bib">@misc{bai2026less,
+  title = {{Less is More: Fewer Gaussians for Better and Faster Rendering}},
+  author = {Zeyang Bai and Yunbiao Wang and Jun Xiao},
+  year = {2026},
+  howpublished = {SSRN preprint 7412570},
+  doi = {10.2139/ssrn.7412570},
+  url = {https://doi.org/10.2139/ssrn.7412570}
+}</template>
+          </div>
+        </article>
+        <article id="graphsplat" class="paper" data-topic="reconstruction" data-name="GraphSplat" aria-labelledby="graphsplat-title">
+          <header class="paper-meta">
+            <h3 id="graphsplat-title" lang="en"><a href="https://doi.org/10.1145/3746027.3755481">GraphSplat: Sparse-View Generalizable 3D Gaussian Splatting is Worth Graph of Nodes</a></h3>
+            <p class="authors" lang="en"><strong>Zeyang&nbsp;Bai</strong>, Yunbiao&nbsp;Wang, Dongbo&nbsp;Yu, Jun&nbsp;Xiao, Lupeng&nbsp;Liu</p>
+            <p class="venue">ACM Multimedia 2025 <span class="distinction"><span class="en">Oral</span><span class="zh">口头报告</span></span></p>
+          </header>
+          <a class="teaser figure" href="assets/papers/graphsplat-result.webp" aria-haspopup="dialog">
+            <img src="assets/papers/graphsplat-result-thumb.webp" width="1239" height="518" alt="Input views of a garden, novel-view synthesis results and depth maps for pixelSplat, MVSplat and GraphSplat." data-alt-zh="花园的输入视角，以及 pixelSplat、MVSplat 和 GraphSplat 合成的新视角图像与深度图。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Enlarge figure</span><span class="zh">放大图片</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">GraphSplat passes depth cues between similar pixels to recover geometry in occluded or low-texture regions where views are difficult to match.</span><span class="zh">GraphSplat 在相似像素之间传递深度信息，帮助恢复被遮挡或纹理稀疏区域的几何结构。</span></p>
+            <div class="resources">
+                <a href="https://doi.org/10.1145/3746027.3755481"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (GraphSplat)</span></a>
+                <a href="https://github.com/Rvosuke/GraphSplat"><span class="en">Code</span><span class="zh">代码</span><span class="sr-only"> (GraphSplat)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (GraphSplat)</span></button>
+            </div>
+            <template class="bib">@inproceedings{bai2025graphsplat,
+  title = {{GraphSplat: Sparse-View Generalizable 3D Gaussian Splatting is Worth Graph of Nodes}},
+  author = {Zeyang Bai and Yunbiao Wang and Dongbo Yu and Jun Xiao and Lupeng Liu},
+  year = {2025},
+  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia},
+  pages = {10190--10199},
+  doi = {10.1145/3746027.3755481},
+  url = {https://doi.org/10.1145/3746027.3755481}
+}</template>
+          </div>
+        </article>
+        <article id="stroke-seg" class="paper" data-topic="vision" data-name="Stroke-Seg" aria-labelledby="stroke-seg-title">
+          <header class="paper-meta">
+            <h3 id="stroke-seg-title" lang="en"><a href="https://doi.org/10.1049/ipr2.13255">Stroke-Seg: A Deep Learning-Based Framework for Chinese Stroke Segmentation</a></h3>
+            <p class="authors" lang="en">Xinyu&nbsp;Gong<sup>*</sup>, <strong>Zeyang&nbsp;Bai</strong><sup>*</sup>, Haitao&nbsp;Nie, Bin&nbsp;Xie</p>
+            <p class="venue"><span class="en">IET Image Processing, 2024</span><span class="zh">IET Image Processing，2024</span> <span class="distinction"><span class="en">Top Viewed Article</span><span class="zh">高阅读量论文</span></span></p>
+          </header>
+          <a class="teaser figure" href="assets/papers/stroke-seg.webp" aria-haspopup="dialog">
+            <img src="assets/papers/stroke-seg-thumb.webp" width="2000" height="649" alt="Examples from the BCSS dataset with individual brush strokes marked in different colors." data-alt-zh="BCSS 数据集中的书法样本，不同颜色标出各个笔画。" loading="lazy" decoding="async">
+            <span class="sr-only"><span class="en">Enlarge figure</span><span class="zh">放大图片</span></span>
+            <span class="media-icon js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+          <div class="paper-body">
+            <p class="summary"><span class="en">Stroke-Seg uses prior knowledge of stroke shapes to separate overlapping strokes in handwritten Chinese characters.</span><span class="zh">Stroke-Seg 利用笔画形态先验，分离手写汉字中相互交叠的笔画。</span></p>
+            <div class="resources">
+                <a href="https://doi.org/10.1049/ipr2.13255"><span class="en">Paper</span><span class="zh">论文</span><span class="sr-only"> (Stroke-Seg)</span></a>
+                <a href="https://github.com/Rvosuke/BCSS"><span class="en">Dataset</span><span class="zh">数据集</span><span class="sr-only"> (Stroke-Seg)</span></a>
+                <button class="cite js-only" type="button" aria-haspopup="dialog">BibTeX<span class="sr-only"> (Stroke-Seg)</span></button>
+            </div>
+            <template class="bib">@article{gong2024stroke,
+  title = {{Stroke-Seg: A Deep Learning-Based Framework for Chinese Stroke Segmentation}},
+  author = {Xinyu Gong and Zeyang Bai and Haitao Nie and Bin Xie},
+  year = {2024},
+  journal = {IET Image Processing},
+  volume = {18},
+  number = {13},
+  pages = {4341--4355},
+  doi = {10.1049/ipr2.13255},
+  url = {https://doi.org/10.1049/ipr2.13255}
+}</template>
+          </div>
+        </article>
+        <!-- publications:end -->
+      </div>
+      <p class="equal-note"><sup>*</sup> <span class="en">Equal contribution</span><span class="zh">同等贡献</span></p>
+    </section>
+
+    <div class="background-grid" id="experience">
+      <section aria-labelledby="experience-heading">
+        <h2 id="experience-heading"><span class="en">Experience</span><span class="zh">实习经历</span></h2>
+        <ul class="entries">
+          <li>
+            <h3><span class="en">ByteDance</span><span class="zh">字节跳动</span></h3>
+            <span class="dates"><span class="en">Jul 2026 – Present</span><span class="zh">2026.07 至今</span></span>
+            <p class="en">AIGC Algorithm Intern, Commercial AI</p>
+            <p class="zh">商业化 AI 算法实习生，个性化视频生成</p>
+          </li>
+          <li>
+            <h3>MIT &amp; HKUST</h3>
+            <span class="dates"><span class="en">Mar – Dec 2026</span><span class="zh">2026.03 – 2026.12</span></span>
+            <p class="en">Research Intern, 3D generation and robot manipulation</p>
+            <p class="zh">科研实习生，三维生成与机器人操作</p>
+          </li>
+          <li>
+            <h3><span class="en">Newland</span><span class="zh">新大陆</span></h3>
+            <span class="dates"><span class="en">Aug – Sep 2024</span><span class="zh">2024.08 – 2024.09</span></span>
+            <p class="en">Algorithm Engineering Intern, document retrieval</p>
+            <p class="zh">算法工程实习生，文档检索与问答</p>
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="education-heading">
+        <h2 id="education-heading"><span class="en">Education</span><span class="zh">教育背景</span></h2>
+        <ul class="entries">
+          <li>
+            <h3><span class="en">University of Chinese Academy of Sciences</span><span class="zh">中国科学院大学</span></h3>
+            <span class="dates"><span class="en">2025 – Present</span><span class="zh">2025.09 至今</span></span>
+            <p class="en">M.Eng. in Computer Applied Technology, expected 2028</p>
+            <p class="zh">计算机应用技术硕士在读，预计 2028 年毕业</p>
+          </li>
+          <li>
+            <h3><span class="en">Central South University</span><span class="zh">中南大学</span></h3>
+            <span class="dates"><span class="en">2021 – 2025</span><span class="zh">2021.09 – 2025.06</span></span>
+            <p class="en">B.Eng. in Artificial Intelligence</p>
+            <p class="zh">人工智能专业，工学学士</p>
+          </li>
+        </ul>
+      </section>
     </div>
 
-    <aside class="chapter-rail" aria-label="Page chapters">
-      <span class="chapter-progress" data-chapter-progress></span>
-      <ol data-chapter-list></ol>
-    </aside>
-
-    <section class="home-chapter hero" id="arrival" data-chapter="0">
-      <div class="section-shell hero-copy">
-        <p class="kicker hero-identity"><span class="status-dot" aria-hidden="true"></span><span data-i18n="home.identity">Zeyang Bai / 白泽阳</span></p>
-        <h1><span data-i18n="home.heroLine1">Sparse views.</span><span class="hero-title-accent" data-i18n="home.heroLine2">Spatial worlds.</span></h1>
-        <p class="lede" data-i18n="home.heroLead">I explore how machines reconstruct from sparse observations and generate coherent 3D worlds.</p>
-        <div class="hero-actions">
-          <a class="primary-action magnetic" href="#selected-research"><span data-i18n="home.enter">Explore my research</span><span aria-hidden="true">↗</span></a>
-          <a class="text-action" href="about.html"><span data-i18n="home.aboutAction">A little about me</span><svg viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6h23M19 1l5 5-5 5"/></svg></a>
-        </div>
-        <div class="hero-affiliations"><span data-i18n="home.affiliationLabel">Research across</span><span>UCAS</span><span>HKUST</span><span>MIT</span></div>
-      </div>
-      <div class="scene-caption" aria-hidden="true"><span class="scene-label">FIG. 01 / <span data-i18n="home.sceneTitle">A field of possibilities</span></span><span class="scene-instruction" data-i18n="home.sceneHint">Move to shift perspective</span></div>
-      <div class="hero-index"><span data-i18n="home.heroKicker">Spatial intelligence / 3D vision</span><a href="#signal"><span data-i18n="home.scroll">Scroll to discover</span><span aria-hidden="true"> ↓</span></a><span>ORBIT ARCHIVE / 2026</span></div>
-    </section>
-
-    <section class="home-chapter signal-section" id="signal" data-chapter="1">
-      <div class="section-shell split-heading">
-        <p class="section-number">01</p>
-        <div><h2 data-i18n="home.signalTitle">Three questions shape my practice.</h2><div class="signal-list" data-signal-list></div></div>
-      </div>
-    </section>
-
-    <section class="home-chapter research-section" id="selected-research" data-chapter="2">
-      <div class="section-shell">
-        <div class="section-intro"><p class="section-number">02</p><div><h2 data-i18n="home.selectedTitle">Selected research</h2><p data-i18n="home.selectedLead">From reconstructing sparse observations to generating coherent worlds.</p></div></div>
-        <div class="featured-research" data-featured-research></div>
-        <a class="text-action" href="research.html"><span data-i18n="home.viewResearch">View all research</span><svg viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6h23M19 1l5 5-5 5"/></svg></a>
-      </div>
-    </section>
-
-    <section class="home-chapter trajectory-section" id="trajectory" data-chapter="3">
-      <div class="section-shell">
-        <div class="section-intro"><p class="section-number">03</p><div><h2 data-i18n="home.trajectoryTitle">A trajectory through vision and space.</h2></div></div>
-        <div class="trajectory" data-timeline></div>
-      </div>
-    </section>
-
-    <section class="home-chapter contact-section" id="contact" data-chapter="4">
-      <div class="section-shell contact-shell">
-        <p class="section-number">04</p>
-        <h2 data-i18n="home.contactTitle">Open to the next orbit.</h2>
-        <p data-i18n="home.contactBody">I welcome conversations around 3D vision, spatial intelligence, world models and research collaborations.</p>
-        <div class="contact-actions">
-          <a class="primary-action magnetic" href="mailto:zeyangbai.rvo@gmail.com" data-track="email"><span data-i18n="home.emailAction">Write an email</span></a>
-          <a class="text-action" href="https://github.com/Rvosuke" target="_blank" rel="noopener noreferrer" data-track="github"><span data-i18n="home.githubAction">Visit GitHub</span><svg viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6h23M19 1l5 5-5 5"/></svg></a>
-        </div>
-      </div>
-    </section>
+    <div class="background-grid" id="service">
+      <section aria-labelledby="service-heading">
+        <h2 id="service-heading"><span class="en">Academic Service</span><span class="zh">学术服务</span></h2>
+        <ul class="entries">
+          <li>
+            <h3><span class="en">Junior Organizer</span><span class="zh">助理组织者</span></h3>
+            <p><a href="https://physworld-org.github.io/physworld.github.io/">1st Workshop on Physical World AI</a>, NeurIPS 2026</p>
+          </li>
+          <li>
+            <h3><span class="en">Reviewer</span><span class="zh">审稿人</span></h3>
+            <p>Pattern Recognition, Pacific Graphics 2026, MultiMedia Modeling 2027</p>
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="honors-heading">
+        <h2 id="honors-heading"><span class="en">Selected Honors</span><span class="zh">部分荣誉</span></h2>
+        <ul class="honors">
+          <li><span class="en">Stream3D shortlisted for an <a href="https://opensun3d.github.io/#winners">OpenSUN3D award</a> at ECCV 2026</span><span class="zh">Stream3D 获 <a href="https://opensun3d.github.io/#winners">ECCV 2026 OpenSUN3D 研讨会</a>奖项提名</span></li>
+          <li><span class="en">Merit Student Award, UCAS, 2026</span><span class="zh">中国科学院大学三好学生，2026 年</span></li>
+          <li><span class="en">National First Prize, China Robot and Artificial Intelligence Competition</span><span class="zh">中国机器人与人工智能大赛全国一等奖</span></li>
+          <li><span class="en">Academic Scholarship, Central South University, 2022–2025</span><span class="zh">中南大学学年奖学金，2022 至 2025 年</span></li>
+        </ul>
+      </section>
+    </div>
   </main>
 
-  <footer class="site-footer"><span data-i18n="footer">© 2026 Zeyang Bai. Built as a spatial archive.</span><a href="#main" data-i18n="common.top">Back to top</a></footer>
-  <noscript><div class="noscript-note">Zeyang Bai · 白泽阳 — M.Eng. student at UCAS, researching 3D reconstruction and generation. Enable JavaScript for the bilingual research archive. Contact: <a href="mailto:zeyangbai.rvo@gmail.com">zeyangbai.rvo@gmail.com</a>.</div></noscript>
-  <script src="assets/site/content.054ce93f03ea.js"></script><script src="assets/site/site.c8ca819decf8.js"></script><script src="assets/site/orbit.d053dec97b95.js"></script>
+  <footer class="wrap">
+    <span>© 2026 <span class="en">Zeyang Bai</span><span class="zh">白泽阳</span></span>
+    <a href="#about"><span class="en">Back to top</span><span class="zh">回到顶部</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+    </a>
+  </footer>
+
+  <dialog id="preview" aria-labelledby="preview-heading">
+    <div class="preview-heading">
+      <h2 id="preview-heading"></h2>
+      <button class="icon-button zoom" type="button" aria-label="Zoom" data-label-zh="放大" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+      </button>
+      <button class="icon-button close" type="button" aria-label="Close" data-label-zh="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div id="preview-body"></div>
+  </dialog>
 </body>
 </html>

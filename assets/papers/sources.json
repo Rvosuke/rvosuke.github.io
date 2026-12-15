@@ -1,36 +1,22 @@
 {
-  "checked_on": "2026-10-16",
+  "checked_on": "2026-12-15",
+  "kiwi": {
+    "file": "kiwi-poster.webp",
+    "video": "kiwi.mp4",
+    "kind": "project_video",
+    "paper": "https://arxiv.org/abs/2612.08995",
+    "source": "https://baizey.rvosuke.com/kiwi/assets/dexjoco/water-plant-demo-routed.mp4",
+    "extraction": "Watering a plant in the DexJoCo simulator. Cropped the player and table margins to 640 × 400 at (0, 20), encoded at 30 fps. The poster is a frame at 5.18 seconds.",
+    "source_sha256": "9f5c043b82869d40a46c537c747fb117f599a7cad6a05093c3a6b1e5ac9eecb7"
+  },
   "stream3d": {
-    "file": "stream3d.webp",
-    "kind": "paper_figure",
-    "version": "arXiv:2605.21472v5, revised 2026-08-04",
-    "figure": "Figure 1, page 1",
-    "paper": "https://arxiv.org/abs/2605.21472v5",
-    "source": "https://arxiv.org/pdf/2605.21472v5",
-    "extraction": "Extracted the embedded raster image at PDF xref 665; resized proportionally to 2000px wide and encoded as lossless WebP.",
-    "original_image_sha256": "c34604142458d70f9dc50b31e2690c30015220209d876e88a479a5ee37b67551"
-  },
-  "graphsplat": {
-    "file": "graphsplat.webp",
-    "kind": "paper_figure",
-    "version": "ACM published paper, DOI 10.1145/3746027.3755481",
-    "figure": "Figure 2, framework",
-    "paper": "https://doi.org/10.1145/3746027.3755481",
-    "source": "https://figures.semanticscholar.org/d4da44a3a6b7b24b3f7186e874187a4c6089c3c1/3-Figure2-1.png",
-    "metadata_source": "https://www.semanticscholar.org/api/1/paper/d4da44a3a6b7b24b3f7186e874187a4c6089c3c1",
-    "extraction": "Original published-paper figure extracted by Semantic Scholar; matched its title, DOI, figure number and caption. Encoded as lossless WebP without cropping. Direct publisher PDF access is blocked by a browser-verification page.",
-    "original_image_sha256": "d59485b9ec5f3fa5c681ded3f740e8296cbd54a9d31a9b430ccfa0d180cd287e"
-  },
-  "stroke-seg": {
-    "file": "stroke-seg.webp",
-    "kind": "author_repository_image",
-    "version": "Current public BCSS author repository image; not verified as a figure from the latest article PDF",
-    "paper": "https://doi.org/10.1049/ipr2.13255",
-    "source": "https://raw.githubusercontent.com/Rvosuke/BCSS/main/assets/dataset.png",
-    "repository": "https://github.com/Rvosuke/BCSS",
-    "extraction": "Original dataset illustration from the author's paper-linked repository, resized proportionally to 2000px wide and encoded as lossless WebP. The publisher's article/PDF routes return HTTP 403 browser verification. Provenance records this as an author-repository image, not an extracted final-paper figure. Visible figure captions are omitted at the user’s request.",
-    "original_image_sha256": "1b0b9b773c18e1d910c1f5338d843af609ab3a672f56e477cec48acef46b1adb",
-    "pending": "Replace with the final-paper teaser if an accessible publisher PDF or author-supplied PDF becomes available."
+    "file": "stream3d-poster.webp",
+    "video": "stream3d.mp4",
+    "kind": "project_model_render",
+    "paper": "https://arxiv.org/abs/2605.21472",
+    "source": "https://stream-3d.github.io/stream3d.github.io/assets/media/models/vintage-car/stream3d.glb",
+    "extraction": "One camera orbit around the project’s vertex-colored mesh, rendered under neutral lighting in Blender Cycles. The video has 120 frames at 24 fps and the first frame is the poster.",
+    "source_sha256": "528d6019ce4e43909ac719d2d3ba3da6833c317a224c80bc4acc00d6dac79988"
   },
   "seeu": {
     "file": "seeu.webp",
@@ -41,6 +27,63 @@
     "source": "https://arxiv.org/pdf/2608.22740v1",
     "extraction": "Rendered the complete Figure 1 region at 4x from page 1 (PDF crop rectangle 134,215,481,341 pt) and encoded as lossless WebP, without recoloring or editing the scientific content.",
     "source_pdf_sha256": "681654355e4d8e107b3b4815d549d166d0e33a42dd7214e0fe18889c8e16b6f6",
-    "metadata_source": "https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=0zge9IYAAAAJ&citation_for_view=0zge9IYAAAAJ:O3NaXMp0MMsC"
+    "metadata_source": "https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=0zge9IYAAAAJ&citation_for_view=0zge9IYAAAAJ:O3NaXMp0MMsC",
+    "thumbnail": "seeu-thumb.webp",
+    "thumbnail_encoding": "Proportional 720-pixel-wide WebP at quality 93."
+  },
+  "lim": {
+    "file": "lim.webp",
+    "kind": "author_slide_figure",
+    "paper": "https://doi.org/10.2139/ssrn.7412570",
+    "source": "Author presentation, slide 7, image29.png",
+    "extraction": "Original 1139 × 539 comparison of rendered views with and without LiM, encoded as lossless WebP.",
+    "original_image_sha256": "ec57a4d3d24fceb1a02f06b173c2df3d9f67041d9d51f842df92cf05a8ea0a5b",
+    "thumbnail": "lim-thumb.webp",
+    "thumbnail_encoding": "Proportional 720-pixel-wide WebP at quality 93."
+  },
+  "graphsplat": {
+    "file": "graphsplat-result.webp",
+    "kind": "author_slide_figure",
+    "paper": "https://doi.org/10.1145/3746027.3755481",
+    "source": "Author presentation, slide 5, image22.png",
+    "extraction": "Original 1239 × 518 garden rendering and depth comparison, encoded as lossless WebP.",
+    "original_image_sha256": "154f109b78300ddb3ac7701defb2899e10c80b5d60c9f76044f4b0113c5bc360",
+    "thumbnail": "graphsplat-result-thumb.webp",
+    "thumbnail_encoding": "Proportional 720-pixel-wide WebP at quality 93."
+  },
+  "stroke-seg": {
+    "file": "stroke-seg.webp",
+    "kind": "author_repository_image",
+    "version": "Current public BCSS author repository image; not verified as a figure from the latest article PDF",
+    "paper": "https://doi.org/10.1049/ipr2.13255",
+    "source": "https://raw.githubusercontent.com/Rvosuke/BCSS/main/assets/dataset.png",
+    "repository": "https://github.com/Rvosuke/BCSS",
+    "extraction": "Full BCSS dataset illustration from the author repository, resized proportionally to 2000 pixels wide and encoded as lossless WebP.",
+    "original_image_sha256": "1b0b9b773c18e1d910c1f5338d843af609ab3a672f56e477cec48acef46b1adb",
+    "thumbnail": "stroke-seg-thumb.webp",
+    "thumbnail_encoding": "Proportional 720-pixel-wide WebP at quality 93."
+  },
+  "archive": {
+    "stream3d": {
+      "file": "stream3d.webp",
+      "kind": "paper_figure",
+      "version": "arXiv:2605.21472v5, revised 2026-08-04",
+      "figure": "Figure 1, page 1",
+      "paper": "https://arxiv.org/abs/2605.21472v5",
+      "source": "https://arxiv.org/pdf/2605.21472v5",
+      "extraction": "Extracted the embedded raster image at PDF xref 665; resized proportionally to 2000px wide and encoded as lossless WebP.",
+      "original_image_sha256": "c34604142458d70f9dc50b31e2690c30015220209d876e88a479a5ee37b67551"
+    },
+    "graphsplat": {
+      "file": "graphsplat.webp",
+      "kind": "paper_figure",
+      "version": "ACM published paper, DOI 10.1145/3746027.3755481",
+      "figure": "Figure 2, framework",
+      "paper": "https://doi.org/10.1145/3746027.3755481",
+      "source": "https://figures.semanticscholar.org/d4da44a3a6b7b24b3f7186e874187a4c6089c3c1/3-Figure2-1.png",
+      "metadata_source": "https://www.semanticscholar.org/api/1/paper/d4da44a3a6b7b24b3f7186e874187a4c6089c3c1",
+      "extraction": "Original published-paper figure extracted by Semantic Scholar; matched its title, DOI, figure number and caption. Encoded as lossless WebP without cropping. Direct publisher PDF access is blocked by a browser-verification page.",
+      "original_image_sha256": "d59485b9ec5f3fa5c681ded3f740e8296cbd54a9d31a9b430ccfa0d180cd287e"
+    }
   }
 }

@@ -1,51 +1,48 @@
-# Zeyang Bai · Orbit Archive
+# Zeyang Bai · 白泽阳
 
-A bilingual academic homepage for 白泽阳 / Zeyang Bai, built with plain HTML, CSS and JavaScript for GitHub Pages. No package install, bundler, API key or external font service is required. A small Python helper fingerprints CSS and JavaScript before publishing to prevent stale-cache layout failures.
+Bilingual academic homepage for [baizey.rvosuke.com](https://baizey.rvosuke.com/). GitHub Pages serves the HTML, CSS, JavaScript, fonts and media directly. The complete English profile and publications remain readable without JavaScript.
 
-## Develop locally
-
-From this checkout:
+## Run locally
 
 ```sh
-python3 scripts/prepare_assets.py
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Use the existing checkout in a cloud task; no separate worktree is needed. The server must be restarted in a restored environment. Keep `CNAME` unchanged unless changing the site's custom domain.
+Open [the homepage](http://127.0.0.1:8000/) or use [English](http://127.0.0.1:8000/?lang=en) and [中文](http://127.0.0.1:8000/?lang=zh). The language switch and color theme save a local preference. A query such as [3D reconstruction](http://127.0.0.1:8000/?filter=reconstruction#publications) selects a topic. Each paper also has a stable fragment, such as [#kiwi](http://127.0.0.1:8000/#kiwi).
 
-- `index.html`: research positioning, interactive point field, selected work and trajectory.
-- `research.html`: publications, contributions, author roles and filters.
-- `about.html`: biography, portrait, education, research internships and academic service.
-- `content.js`: bilingual copy, publication records, links and timeline. Edit personal information here.
-- `site.js`: language preferences, navigation, filters and chapter state.
-- `orbit.js`: progressive Canvas enhancement with static CSS and reduced-motion fallbacks.
-- `styles.css`: shared design tokens, responsive layouts and interaction states.
-- `scripts/prepare_assets.py`: generates content-fingerprinted copies under `assets/site/` and updates all three HTML pages with matching references and a release identifier for internal navigation. Run it after CSS/JS edits and before publishing. Keep previous fingerprinted files so cached HTML retains working asset URLs.
+## Update the site
 
-English and Chinese can be selected using `?lang=en` / `?lang=zh`. The choice persists locally and carries across pages. Research filters are recorded in `?filter=generation`, `reconstruction` or `vision`.
+- Edit both language versions of the introduction, contact links, experience, education, service and honors in [index.html](index.html).
+- Edit [publications.json](publications.json) for the paper list. The array sets the display order. A venue label uses `{year}` for the publication year. The optional `equal` value counts the authors sharing first authorship from the start of the list.
+- Put local media in [assets/papers](assets/papers/) and document its origin in [sources.json](assets/papers/sources.json). The three media fields are the filename, original width and height. A matching `-thumb.webp` file loads in the list. The full figure or optional video opens on demand.
+- Edit [styles.css](styles.css), [site.js](site.js) and [orbit.js](orbit.js) at the repository root. The [design notes](docs/design.md) cover the layout, type and controls.
+
+After editing the paper list, media or frontend sources, run the following command with Python 3.
+
+```sh
+python3 scripts/prepare_assets.py
+```
+
+The script regenerates the marked publications block in `index.html` and writes content-hashed copies of CSS and JavaScript into `assets/site/`. Include the updated HTML and generated files together when publishing. Older bundles support readers with cached HTML. The two legacy pages forward existing bookmarks to the relevant homepage section. The custom domain is set in `CNAME`.
+
+## Refresh the public CV
+
+The [one-page CV](assets/Zeyang-Bai-CV.pdf) uses the local fonts and shares titles, authors, links, years and author credits with the website. Update the biographical text and short venue labels in [scripts/prepare_cv.py](scripts/prepare_cv.py) when needed. The generator checks page boundaries. Review the resulting page before publishing it.
+
+```sh
+python3 -m pip install reportlab fonttools brotli
+python3 scripts/prepare_cv.py
+```
 
 ## Verify
 
-JavaScript syntax:
-
 ```sh
-node --check content.js
+python3 scripts/prepare_assets.py --check
 node --check site.js
 node --check orbit.js
-```
-
-Browser regression tests use Python Playwright and Chromium (development tools only, already available in the prepared cloud environment):
-
-```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
 python3 tests/smoke.py
 ```
 
-The test launches a temporary loopback server. Set `CHROMIUM_PATH` if Chromium lives at a custom path. It checks 30 page/language/viewport combinations, language persistence, filters, mobile keyboard navigation, canvas fallback and reduced motion. No framework build is needed. `python3 scripts/prepare_assets.py --check` verifies that the generated files and HTML references match the current CSS/JS source; the browser suite runs this check too. The suite also primes a real browser cache with legacy CSS/JS and checks that all three current pages still render and work correctly.
-
-Research images are stored in `assets/papers/` with provenance in [sources.json](assets/papers/sources.json). Stream3D uses Figure 1 from the latest checked arXiv v5. GraphSplat uses Figure 2 from the published paper, retrieved through Semantic Scholar's public extraction. Stroke-Seg currently uses the original BCSS dataset image from the author repository: publisher verification blocks access to its final PDF, so that image is identified as an author-repository image in the provenance file. SeeU uses Figure 1 rendered directly from arXiv v1. The custom conceptual SVGs have been removed. Images preserve their complete aspect ratio, with no recoloring or scientific edits. All images load locally.
-
-## Design
-
-See [design and Figma handoff notes](docs/design.md). This iteration was implemented from the supplied Orbit Archive ZIP and existing homepage information. No Figma file was available for inspection during this iteration.
-
-Homepage chapter transitions combine a short decorative comet, smoothly reforming point clouds and a blur-to-clear content entrance. Animations pause when hidden and respect live reduced-motion preferences. Image version/source captions are intentionally omitted; provenance stays in `assets/papers/sources.json`. SeeU appears in the full research archive but is not featured on the homepage. Both timelines include the ByteDance algorithm internship beginning in July 2026. All page titles are simply “白泽阳” or “Zeyang Bai”.
+The browser suite starts a temporary local server. It checks both languages across 13 viewport widths, legacy links, keyboard access, filters, citations, media, theme preferences, reduced motion and browser fallbacks. The video tests require H.264 support. Use `CHROMIUM_PATH` to choose a system browser. With the corresponding Playwright browsers installed, `BROWSER=firefox` or `BROWSER=webkit` runs the same suite in those engines.

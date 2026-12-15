@@ -1,0 +1,163 @@
+[
+  {
+    "id": "kiwi",
+    "name": "KIWI",
+    "topic": "robotics",
+    "title": "KIWI: An Adaptive Robot Policy with Key-Interval World Imagination",
+    "authors": ["Zeyang Bai", "Kaichen Zhou", "Xinhai Chang", "Feng Chen", "Nan Huang", "Mengyu Wang", "Fangneng Zhan"],
+    "equal": 2,
+    "year": 2026,
+    "venue": ["arXiv preprint, {year}", "arXiv 预印本，{year}"],
+    "summary": [
+      "KIWI learns when to run a world model during manipulation. On RoboTwin 2.0, it cuts the extra latency of always-on prediction by 55%.",
+      "KIWI 让机器人在操作中判断何时需要预测未来。在 RoboTwin 2.0 上，相比每一步都调用世界模型，额外延迟减少了 55%。"
+    ],
+    "media": ["kiwi-poster.webp", 640, 400],
+    "video": "kiwi.mp4",
+    "alt": ["A robot arm tips a carton to water a plant in the DexJoCo simulator.", "在 DexJoCo 仿真环境中，机械臂拿起纸盒给植物浇水。"],
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.08995",
+      "project": "https://baizey.rvosuke.com/kiwi/",
+      "code": "https://github.com/Rvosuke/kiwi"
+    },
+    "bib": {
+      "type": "misc",
+      "key": "bai2026kiwi",
+      "eprint": "2612.08995",
+      "archivePrefix": "arXiv",
+      "primaryClass": "cs.RO"
+    }
+  },
+  {
+    "id": "stream3d",
+    "name": "Stream3D",
+    "topic": "generation",
+    "title": "Stream3D: Sequential Multi-View 3D Generation via Evidential Memory",
+    "authors": ["Kaichen Zhou", "Zeyang Bai", "Xinhai Chang", "Mengyu Wang", "Paul Pu Liang", "Fangneng Zhan"],
+    "equal": 3,
+    "year": 2026,
+    "venue": ["CVPR {year} Workshop", "CVPR {year} 研讨会"],
+    "summary": [
+      "Stream3D keeps the most informative views in a fixed-size memory, so a 3D generator can process long video streams without retraining.",
+      "Stream3D 在固定容量的记忆中保留信息量最大的视角，让已有的三维生成模型无需重新训练就能处理长视频流。"
+    ],
+    "media": ["stream3d-poster.webp", 640, 400],
+    "video": "stream3d.mp4",
+    "alt": ["A full rotation of the vintage car reconstructed by Stream3D.", "Stream3D 重建的红色老爷车，环绕展示各个视角。"],
+    "links": {
+      "paper": "https://arxiv.org/abs/2605.21472",
+      "project": "https://stream-3d.github.io/stream3d.github.io/",
+      "code": "https://github.com/kaichen-z/STREAM3D"
+    },
+    "bib": {
+      "type": "inproceedings",
+      "key": "zhou2026stream3d",
+      "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops"
+    }
+  },
+  {
+    "id": "seeu",
+    "name": "SeeU",
+    "topic": "reconstruction",
+    "title": "Seeing the Unseen: Semantic-in-Gaussian for Sparse-View 3D Generalization",
+    "authors": ["Zeyang Bai", "Yunpeng Wang", "Yunbiao Wang", "Jun Xiao"],
+    "year": 2026,
+    "venue": ["ECCV {year} Workshop (3DWM)", "ECCV {year} 3DWM 研讨会"],
+    "summary": [
+      "SeeU uses uncertainty in cross-view matching to locate partially visible surfaces, then refines their geometry with semantic cues.",
+      "SeeU 根据跨视角匹配的不确定性，找出仅在部分视角中可见的表面，再用语义线索细化几何结构。"
+    ],
+    "media": ["seeu.webp", 1388, 504],
+    "alt": ["SeeU and three other methods reconstruct a window from sparse views. The error maps highlight areas outside the input views.", "SeeU 和另外三种方法通过稀疏视角重建窗户，误差图展示了输入视角未覆盖的区域。"],
+    "links": {
+      "paper": "https://arxiv.org/abs/2608.22740",
+      "pdf": "https://arxiv.org/pdf/2608.22740"
+    },
+    "bib": {
+      "type": "inproceedings",
+      "key": "bai2026seeu",
+      "booktitle": "European Conference on Computer Vision (ECCV) Workshop on 3DWM"
+    }
+  },
+  {
+    "id": "lim",
+    "name": "LiM",
+    "topic": "reconstruction",
+    "title": "Less is More: Fewer Gaussians for Better and Faster Rendering",
+    "authors": ["Zeyang Bai", "Yunbiao Wang", "Jun Xiao"],
+    "year": 2026,
+    "venue": ["SSRN preprint, {year}", "SSRN 预印本，{year}"],
+    "summary": [
+      "LiM merges Gaussians that represent the same surface point across views. On RealEstate10K, it improves image quality and speeds up rendering by up to 1.6×.",
+      "LiM 合并不同视角下对应同一表面点的高斯，在 RealEstate10K 上提升图像质量，渲染速度最高达到原来的 1.6 倍。"
+    ],
+    "media": ["lim.webp", 1139, 539],
+    "alt": ["A house rendered with MVSplat and DepthSplat, before and after merging duplicate Gaussians with LiM.", "MVSplat 和 DepthSplat 使用 LiM 合并冗余高斯前后的建筑渲染效果。"],
+    "links": {
+      "paper": "https://doi.org/10.2139/ssrn.7412570"
+    },
+    "bib": {
+      "type": "misc",
+      "key": "bai2026less",
+      "howpublished": "SSRN preprint 7412570",
+      "doi": "10.2139/ssrn.7412570"
+    }
+  },
+  {
+    "id": "graphsplat",
+    "name": "GraphSplat",
+    "topic": "reconstruction",
+    "title": "GraphSplat: Sparse-View Generalizable 3D Gaussian Splatting is Worth Graph of Nodes",
+    "authors": ["Zeyang Bai", "Yunbiao Wang", "Dongbo Yu", "Jun Xiao", "Lupeng Liu"],
+    "year": 2025,
+    "venue": ["ACM Multimedia {year}", "ACM Multimedia {year}"],
+    "distinction": ["Oral", "口头报告"],
+    "summary": [
+      "GraphSplat passes depth cues between similar pixels to recover geometry in occluded or low-texture regions where views are difficult to match.",
+      "GraphSplat 在相似像素之间传递深度信息，帮助恢复被遮挡或纹理稀疏区域的几何结构。"
+    ],
+    "media": ["graphsplat-result.webp", 1239, 518],
+    "alt": ["Input views of a garden, novel-view synthesis results and depth maps for pixelSplat, MVSplat and GraphSplat.", "花园的输入视角，以及 pixelSplat、MVSplat 和 GraphSplat 合成的新视角图像与深度图。"],
+    "links": {
+      "paper": "https://doi.org/10.1145/3746027.3755481",
+      "code": "https://github.com/Rvosuke/GraphSplat"
+    },
+    "bib": {
+      "type": "inproceedings",
+      "key": "bai2025graphsplat",
+      "booktitle": "Proceedings of the 33rd ACM International Conference on Multimedia",
+      "pages": "10190--10199",
+      "doi": "10.1145/3746027.3755481"
+    }
+  },
+  {
+    "id": "stroke-seg",
+    "name": "Stroke-Seg",
+    "topic": "vision",
+    "title": "Stroke-Seg: A Deep Learning-Based Framework for Chinese Stroke Segmentation",
+    "authors": ["Xinyu Gong", "Zeyang Bai", "Haitao Nie", "Bin Xie"],
+    "equal": 2,
+    "year": 2024,
+    "venue": ["IET Image Processing, {year}", "IET Image Processing，{year}"],
+    "distinction": ["Top Viewed Article", "高阅读量论文"],
+    "summary": [
+      "Stroke-Seg uses prior knowledge of stroke shapes to separate overlapping strokes in handwritten Chinese characters.",
+      "Stroke-Seg 利用笔画形态先验，分离手写汉字中相互交叠的笔画。"
+    ],
+    "media": ["stroke-seg.webp", 2000, 649],
+    "alt": ["Examples from the BCSS dataset with individual brush strokes marked in different colors.", "BCSS 数据集中的书法样本，不同颜色标出各个笔画。"],
+    "links": {
+      "paper": "https://doi.org/10.1049/ipr2.13255",
+      "dataset": "https://github.com/Rvosuke/BCSS"
+    },
+    "bib": {
+      "type": "article",
+      "key": "gong2024stroke",
+      "journal": "IET Image Processing",
+      "volume": "18",
+      "number": "13",
+      "pages": "4341--4355",
+      "doi": "10.1049/ipr2.13255"
+    }
+  }
+]

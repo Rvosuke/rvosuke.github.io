@@ -1,48 +1,43 @@
-"""Browser regression checks. Requires Python Playwright and system Chromium.
-Run: python3 tests/smoke.py
-The site itself has no Python or Playwright dependency.
-"""
+"""Run the static site in a local browser. Set BROWSER to chromium, firefox or webkit."""
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 import threading
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+PAPERS = json.loads((ROOT / 'publications.json').read_text(encoding='utf-8'))
+BROWSER = os.environ.get('BROWSER', 'chromium')
+SIZES = (320, 375, 390, 600, 601, 720, 721, 768, 875, 876, 1024, 1280, 1440)
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
+class Handler(SimpleHTTPRequestHandler):
+    """Cache old root-level scripts before visiting the redesigned site."""
     def log_message(self, *_args):
         pass
 
-
-class LegacyCacheHandler(QuietHandler):
-    """Model a returning visitor with fresh copies of the old asset URLs."""
-    legacy_requests = 0
-
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == '/legacy-cache' or (path in ('/research.html', '/about.html') and 'v' not in parse_qs(urlsplit(self.path).query)):
-            body = b'''<!doctype html><title>Warm legacy cache</title>
-              <link rel="stylesheet" href="/styles.css">
-              <script src="/content.js"></script><script src="/site.js"></script>
-              <script src="/orbit.js"></script><p>Legacy site</p>'''
-            content_type = 'text/html'
-        elif path in ('/styles.css', '/content.js', '/site.js', '/orbit.js'):
-            type(self).legacy_requests += 1
-            body = b'body{background:#0f172a}a{color:#2563eb}' if path.endswith('.css') else b'window.legacyCachedAsset=true;'
-            content_type = 'text/css' if path.endswith('.css') else 'text/javascript'
+        if path == '/legacy-cache':
+            mime, body = 'text/html', b'''<!doctype html><title>Old site</title>
+              <link rel="stylesheet" href="/styles.css"><script src="/content.js"></script>
+              <script src="/site.js"></script><script src="/orbit.js"></script>'''
+        elif path == '/styles.css':
+            mime, body = 'text/css', b'body{background:#0f172a}'
+        elif path in ('/content.js', '/site.js', '/orbit.js'):
+            mime, body = 'text/javascript', b'window.legacyCachedAsset=true;'
         else:
             return super().do_GET()
         self.send_response(200)
-        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'public, max-age=86400')
         self.end_headers()
@@ -50,8 +45,8 @@ class LegacyCacheHandler(QuietHandler):
 
 
 @contextmanager
-def local_server(handler=QuietHandler):
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(handler, directory=str(ROOT)))
+def local_server():
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(ROOT)))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -62,215 +57,292 @@ def local_server(handler=QuietHandler):
         thread.join()
 
 
-def no_overflow(page):
-    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), page.url
-    # Also catch clipped content concealed by overflow-x:hidden.
-    assert page.evaluate('''() => [...document.querySelectorAll('main h1, main h2, main p, .hero-actions, .filter-controls, .connect-panel')]
-      .filter(el => el.getClientRects().length)
-      .every(el => { const r = el.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; })'''), page.url
+def viewport(page, width):
+    page.set_viewport_size({'width': width, 'height': 844 if width < 721 else 900})
+
+
+def loaded(page):
+    page.evaluate('document.fonts.ready')
+    page.evaluate('() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
+
+
+def layout(page):
+    clipped = page.evaluate("""() => {
+        const items = document.querySelectorAll(
+          'main h1, main h2, main h3, main p:not(.sr-only), .teaser, .profile-links a, .resources, .dates, nav a, .tools button, #topic');
+        return [...items].filter(e => {
+          const box = e.getBoundingClientRect();
+          return box.width && (box.left < -1 || box.right > innerWidth+1 || e.scrollWidth > e.clientWidth+2);
+        }).map(e => e.outerHTML.slice(0,100));
+    }""")
+    assert not clipped, (page.viewport_size, clipped)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), page.viewport_size
+
+
+def responsive(page, base):
+    page.goto(base + '/legacy-cache')
+    assert page.evaluate('window.legacyCachedAsset')
+    for lang, title in [('en', 'Zeyang Bai'), ('zh', '白泽阳')]:
+        page.goto(base + '/?lang=' + lang)
+        assert not page.evaluate('window.legacyCachedAsset')
+        assert page.title() == title
+        assert page.locator('.bio.' + lang).is_visible()
+        assert page.locator('.paper').count() == len(PAPERS)
+        assert page.locator('nav a[aria-current]').get_attribute('href') == '#about'
+        assert page.locator('.site-header').evaluate('e => getComputedStyle(e).position') == 'sticky'
+        assert page.locator('.profile-links a').count() == 4
+        for width in SIZES:
+            viewport(page, width)
+            loaded(page)
+            layout(page)
+            assert page.locator('h1').bounding_box()['y'] < 180
+            assert page.locator('#publications').bounding_box()['y'] < 780
+            assert page.locator('.menu').is_visible() == (width <= 720)
+            assert page.locator('#topic').is_visible() == (width <= 875)
+            assert page.locator('.filters').is_visible() == (width > 875)
+            image = page.locator('#kiwi .teaser').bounding_box()
+            title_box = page.locator('#kiwi h3').bounding_box()
+            if width <= 600:
+                assert title_box['y'] + title_box['height'] < image['y']
+            else:
+                assert title_box['x'] > image['x'] + image['width']
+        page.evaluate("""() => Promise.all([...document.images].map(img => {
+            img.loading = 'eager'; return img.decode();
+        }))""")
+        assert page.evaluate('[...document.images].every(i => i.alt && i.naturalWidth)')
+    print(f'PASS {2 * len(SIZES)} bilingual layouts, local images and legacy asset cache', flush=True)
+
+
+def publications(page, base):
+    page.goto(base + '/?lang=en#publications')
+    for work in PAPERS:
+        row = page.locator('#' + work['id'])
+        assert row.locator('h3').inner_text() == work['title']
+        assert row.locator('.authors strong').inner_text().replace('\u00a0', ' ') == 'Zeyang Bai'
+        assert row.locator('.authors sup').count() == work.get('equal', 0)
+        assert row.locator('.resources a').evaluate_all('links => links.map(a => a.href)') == list(work['links'].values())
+        expect(row.locator('.cite')).to_have_accessible_name(f"BibTeX ({work['name']})")
+        assert str(work['year']) in row.locator('.venue').inner_text()
+        assert row.locator('.summary').inner_text()
+    assert '3DWM' in page.locator('#seeu .venue').inner_text()
+    assert '2026' in page.locator('#experience').inner_text()
+    assert 'MultiMedia Modeling' in page.locator('#service').inner_text()
+    for width in (1280, 320):
+        viewport(page, width)
+        for topic in ['robotics', 'generation', 'reconstruction', 'vision', 'all']:
+            button = page.locator(f'[data-filter="{topic}"]')
+            if width > 875:
+                button.focus()
+                page.keyboard.press('Enter')
+                expect(button).to_be_focused()
+            else:
+                page.locator('#topic').select_option(topic)
+            visible = page.locator('.paper:not([hidden])').evaluate_all('els => els.map(e => e.id)')
+            assert visible == [p['id'] for p in PAPERS if topic in ('all', p['topic'])]
+            assert page.locator('.equal-note').is_visible() == any(p.get('equal') for p in PAPERS if p['id'] in visible)
+            assert page.locator('#topic').input_value() == topic
+            assert button.get_attribute('aria-pressed') == 'true'
+            assert parse_qs(urlsplit(page.url).query).get('filter', ['all']) == [topic]
+            assert urlsplit(page.url).fragment == 'publications'
+            layout(page)
+    page.locator('#topic').select_option('generation')
+    page.locator('.language').click()
+    page.reload()
+    assert page.title() == '白泽阳'
+    assert page.locator('#topic').input_value() == 'generation'
+    assert page.locator('.paper:visible').get_attribute('id') == 'stream3d'
+    page.goto(base + '/')
+    assert page.title() == '白泽阳'
+    page.locator('.theme').click()
+    page.reload()
+    assert page.locator('html').get_attribute('data-theme') == 'dark'
+    assert page.locator('.theme').get_attribute('aria-pressed') == 'true'
+    page.locator('.theme').click()
+    print('PASS authors, resources, filters, URL state, language and theme persistence', flush=True)
+
+
+def navigation(page, base):
+    viewport(page, 390)
+    for legacy, lang, anchor in [
+        ('research.html?lang=zh&filter=vision', 'zh-CN', 'publications'),
+        ('about.html?lang=en', 'en', 'about'),
+        ('research.html?lang=en&filter=vision#seeu', 'en', 'seeu'),
+        ('index.html?lang=zh#selected-research', 'zh-CN', 'publications'),
+        ('index.html?lang=en#trajectory', 'en', 'experience')
+    ]:
+        page.goto(base + '/' + legacy)
+        page.wait_for_url('**/index.html?*#' + anchor)
+        loaded(page)
+        assert page.locator('html').get_attribute('lang') == lang
+        assert page.locator('#' + anchor).is_visible()
+        top = page.locator('#' + anchor).bounding_box()['y']
+        assert 47 <= top < 150, (legacy, top)
+        if anchor == 'seeu':
+            assert page.locator('#topic').input_value() == 'all'
+    menu = page.locator('.menu')
+    menu.focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('nav a').first).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(menu).to_be_focused()
+    expect(menu).to_have_attribute('aria-expanded', 'false')
+    menu.click()
+    page.locator('nav [href="#publications"]').click()
+    expect(menu).to_have_attribute('aria-expanded', 'false')
+    assert page.locator('#publications').bounding_box()['y'] >= 55
+    menu.click()
+    viewport(page, 1280)
+    expect(menu).to_have_attribute('aria-expanded', 'false')
+    for section in ['experience', 'service', 'about', 'publications']:
+        link = page.locator(f'nav [href="#{section}"]')
+        link.focus()
+        page.keyboard.press('Enter')
+        expect(link).to_have_attribute('aria-current', 'location')
+        assert page.locator(f'#{section}').bounding_box()['y'] >= 65
+    for anchor in ['#publications', '#graphsplat']:
+        target = page.locator(anchor)
+        target.evaluate("e => e.scrollIntoView()")
+        loaded(page)
+        before = target.bounding_box()['y']
+        page.locator('.language').click()
+        loaded(page)
+        assert abs(target.bounding_box()['y'] - before) < 3
+    page.locator('footer a').click()
+    expect(page.locator('nav a').first).to_have_attribute('aria-current', 'location')
+    print('PASS bookmarks, mobile keyboard navigation, active sections and reading position', flush=True)
+
+
+def dialogs(page, base):
+    viewport(page, 390)
+    page.goto(base + '/?lang=en')
+    dialog = page.locator('#preview')
+    for work in PAPERS:
+        paper = page.locator('#' + work['id'])
+        teaser = paper.locator('.teaser')
+        teaser.focus()
+        page.keyboard.press('Enter')
+        expect(dialog).to_be_visible()
+        assert dialog.locator('h2').inner_text() == work['name']
+        if 'video' in work:
+            page.wait_for_function("document.querySelector('video').currentTime > 0")
+            assert dialog.locator('video').evaluate(
+                'v => v.muted && v.controls && !v.loop && v.videoWidth === 640 && !v.error')
+        else:
+            figure = dialog.locator('.figure-view')
+            img = figure.locator('img')
+            img.evaluate('i => i.decode()')
+            assert img.evaluate('i => i.naturalWidth') == work['media'][1]
+            img.click()
+            expect(dialog.locator('.zoom')).to_have_attribute('aria-pressed', 'true')
+            assert figure.evaluate('e => e.scrollWidth > e.clientWidth && e.scrollLeft > 0 && e.tabIndex === 0')
+            left = figure.evaluate('e => e.scrollLeft')
+            box = figure.bounding_box()
+            y = box['y'] + box['height'] / 2
+            page.mouse.move(box['x'] + 100, y)
+            page.mouse.down()
+            page.mouse.move(box['x'] + 170, y, steps=4)
+            page.mouse.up()
+            assert figure.evaluate('e => e.scrollLeft') < left - 55
+            expect(dialog.locator('.zoom')).to_have_attribute('aria-pressed', 'true')
+            dialog.locator('.zoom').click()
+            assert figure.evaluate('e => e.scrollWidth === e.clientWidth')
+        assert dialog.evaluate('e => e.scrollWidth === e.clientWidth')
+        page.keyboard.press('Escape')
+        expect(dialog).not_to_be_visible()
+        expect(teaser).to_be_focused()
+
+        paper.locator('.cite').click()
+        bib = dialog.locator('pre').inner_text()
+        assert work['bib']['key'] in bib and work['title'] in bib
+        assert ' and '.join(work['authors']) in bib and work['links']['paper'] in bib
+        dialog.locator('.close').click()
+    if BROWSER == 'chromium':
+        page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+        page.locator('.language').click()
+        page.locator('#kiwi .cite').click()
+        bib = dialog.locator('pre').inner_text()
+        dialog.locator('.citation-actions button').click()
+        expect(dialog.locator('.citation-actions button')).to_have_text('已复制')
+        assert page.evaluate('navigator.clipboard.readText()') == bib
+        with page.expect_download() as download:
+            dialog.locator('a[download]').click()
+        assert download.value.suggested_filename == 'kiwi.bib'
+        assert download.value.path().read_text(encoding='utf-8').strip() == bib
+        page.mouse.click(5, 5)
+        expect(dialog).not_to_be_visible()
+    print('PASS video playback, zoom, focus restoration and all six citations', flush=True)
+
+
+def fallbacks(browser, page, base):
+    viewport(page, 1280)
+    page.goto(base + '/?lang=en')
+    loaded(page)
+    field = page.locator('#field')
+    assert field.evaluate("""c => c.getContext('2d').getImageData(0,0,c.width,c.height)
+        .data.some((v,i) => i % 4 === 3 && v > 0)""")
+    if BROWSER == 'chromium':
+        still = field.evaluate('c => c.toDataURL()')
+        page.locator('.portrait').hover(position={'x': 65, 'y': 90})
+        loaded(page)
+        assert still == field.evaluate('c => c.toDataURL()')
+        page.emulate_media(reduced_motion='no-preference')
+        page.locator('.portrait').hover(position={'x': 150, 'y': 210})
+        loaded(page)
+        assert still != field.evaluate('c => c.toDataURL()')
+        page.emulate_media(reduced_motion='reduce')
+        loaded(page)
+        assert still == field.evaluate('c => c.toDataURL()')
+    fallback = page.context.new_page()
+    fallback.add_init_script("""
+        HTMLCanvasElement.prototype.getContext = () => null;
+        Object.defineProperty(window, 'localStorage', {get: () => {throw Error('Storage blocked')}});
+    """)
+    fallback.goto(base + '/?lang=en')
+    fallback.locator('.language').click()
+    assert fallback.title() == '白泽阳'
+    assert fallback.locator('.portrait img').is_visible()
+    fallback.close()
+    nojs = browser.new_page(java_script_enabled=False)
+    viewport(nojs, 320)
+    nojs.goto(base + '/')
+    layout(nojs)
+    assert nojs.locator('.paper:visible').count() == len(PAPERS)
+    assert nojs.locator('.resources a:visible').count() > len(PAPERS)
+    assert not nojs.locator('.js-only:visible').count()
+    assert nojs.locator('nav').is_visible()
+    nojs.close()
+    print('PASS reduced motion and fallbacks with blocked storage, no Canvas or no JavaScript', flush=True)
 
 
 def run():
     subprocess.run([sys.executable, str(ROOT / 'scripts/prepare_assets.py'), '--check'], check=True)
+    assert (ROOT / 'CNAME').read_text().strip() == 'baizey.rvosuke.com'
     with local_server() as base, sync_playwright() as p:
-        executable = os.environ.get('CHROMIUM_PATH') or shutil.which('chromium') or shutil.which('google-chrome')
-        launch = {'headless': True, 'args': ['--no-sandbox']}
-        if executable:
-            launch['executable_path'] = executable
-        browser = p.chromium.launch(**launch)
-        errors = []
-        external_requests = []
-        cases = 0
-        context = browser.new_context(reduced_motion='reduce')
-        context.on('page', lambda page: page.on('pageerror', lambda e: errors.append(str(e))))
-        context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else (external_requests.append(route.request.url), route.abort())[-1])
-        page = context.new_page()
-        for width in (320, 390, 768, 1024, 1440):
-            page.set_viewport_size({'width': width, 'height': 900 if width > 760 else 844})
-            for lang in ('en', 'zh'):
-                for name in ('index', 'research', 'about'):
-                    response = page.goto(f'{base}/{name}.html?lang={lang}', wait_until='networkidle')
-                    assert response.status == 200
-                    assert page.locator('h1').count() == 1
-                    assert page.locator('h1').is_visible()
-                    assert page.locator('html').get_attribute('lang') == ('zh-CN' if lang == 'zh' else 'en')
-                    assert page.locator('[aria-current="page"]').count() == 1
-                    assert page.title() == ('白泽阳' if lang == 'zh' else 'Zeyang Bai')
-                    no_overflow(page)
-                    if name == 'index':
-                        assert page.locator('.hero-role').count() == 0
-                        assert page.locator('[data-i18n="home.trajectoryLead"]').count() == 0
-                        assert page.locator('.site-header').evaluate('(el) => getComputedStyle(el).position') == 'fixed'
-                        assert page.locator('h1').evaluate('(el) => el.getBoundingClientRect().bottom <= innerHeight')
-                    if name == 'research':
-                        assert page.locator('.research-record').count() == 4
-                        assert page.locator('.record-authors strong').count() == 4
-                    if name == 'about':
-                        assert page.locator('.trajectory-item').count() == 5
-                        assert 'ByteDance' in page.locator('.trajectory-item').first.inner_text()
-                        assert '2026.07' in page.locator('.trajectory-item').first.inner_text()
-                        assert page.locator('.service-list li').count() == 4
-                        assert 'Pattern Recognition' in page.locator('.service-list').inner_text()
-                        assert 'MultiMedia Modeling 2027' in page.locator('.service-list').inner_text()
-                        assert page.locator('.service-list a').count() == 0
-                    cases += 1
-        print(f'PASS {cases} responsive page/language combinations (320–1440 px)')
-
-        page.set_viewport_size({'width': 1440, 'height': 1000})
-        page.goto(base + '/research.html?lang=en')
-        for category, record_ids in [('generation', ['stream3d']), ('reconstruction', ['seeu', 'graphsplat']), ('vision', ['stroke-seg'])]:
-            page.locator(f'[data-filter="{category}"]').click()
-            assert page.locator('.research-record').evaluate_all('(items) => items.map(el => el.id)') == record_ids
-            assert f'filter={category}' in page.url
-            assert page.locator(f'[data-filter="{category}"]').evaluate('(el) => el === document.activeElement')
-            assert page.locator(f'[data-filter="{category}"]').get_attribute('aria-pressed') == 'true'
-            assert page.locator('[data-research-summary]').count() == 0
-        page.reload()
-        assert page.locator('.research-record').count() == 1
-        page.locator('[data-language-switch]').click()
-        assert page.locator('.research-record').get_attribute('id') == 'stroke-seg'
-        assert page.locator('[data-research-summary]').count() == 0
-        page.locator('[data-filter="all"]').click()
-        assert page.locator('.research-record').count() == 4
-        assert page.locator('.research-figure figcaption').count() == 0
-        assert page.locator('.research-figure img[src$=".svg"]').count() == 0
-        assert page.locator('#seeu .record-project').inner_text() == 'SeeU'
-        assert '3DWM' in page.locator('#seeu .record-venue').inner_text()
-        assert page.locator('#seeu .record-authors strong').inner_text() == 'Zeyang Bai'
-        for image in page.locator('.research-figure img').all():
-            image.scroll_into_view_if_needed()
-            image.evaluate('(img) => img.decode()')
-            assert image.evaluate('(img) => img.naturalWidth > 0')
-        page.locator('.site-nav a[href*="about.html"]').click()
-        assert 'lang=zh' in page.url
-        assert page.locator('h1').inner_text() == '白泽阳。'
-        assert page.locator('.about-portrait').evaluate('(img) => img.complete && img.naturalWidth > 0')
-        page.goto(base + '/index.html')
-        assert page.locator('html').get_attribute('lang') == 'zh-CN'
-        print('PASS SeeU, filters, original paper images, ByteDance timeline, names-only titles and bilingual navigation')
-
-        assert page.locator('[data-featured-research] .featured-card').count() == 2
-        assert page.locator('[data-featured-research] a[href*="seeu"]').count() == 0
-        assert page.locator('figcaption').count() == 0
-
-        # Chapter links work with keyboard focus and select the corresponding section.
-        page.locator('.chapter-rail a[href="#selected-research"]').focus()
-        page.keyboard.press('Enter')
-        page.wait_for_function("document.querySelector('[href=\"#selected-research\"][aria-current=\"location\"]') !== null")
-        assert page.locator('#selected-research').evaluate('(el) => el.getBoundingClientRect().top >= 0')
-
-        page.set_viewport_size({'width': 390, 'height': 844})
-        page.goto(base + '/index.html?lang=en')
-        menu = page.locator('[data-menu-toggle]')
-        menu.click()
-        assert menu.get_attribute('aria-expanded') == 'true'
-        assert page.locator('main').evaluate('(el) => el.inert')
-        page.keyboard.press('Shift+Tab')
-        assert menu.evaluate('(el) => el === document.activeElement')
-        page.keyboard.press('Shift+Tab')
-        assert page.locator('[data-language-switch]').evaluate('(el) => el === document.activeElement')
-        page.keyboard.press('Escape')
-        assert menu.get_attribute('aria-expanded') == 'false'
-        assert menu.evaluate('(el) => el === document.activeElement')
-        assert not page.locator('main').evaluate('(el) => el.inert')
-        menu.click()
-        page.locator('[data-language-switch]').click()
-        assert page.locator('html').get_attribute('lang') == 'zh-CN'
-        assert menu.get_attribute('aria-expanded') == 'false'
-        menu.click()
-        page.set_viewport_size({'width': 1440, 'height': 1000})
-        assert menu.get_attribute('aria-expanded') == 'false'
-        assert not page.locator('body').evaluate('(el) => el.classList.contains("menu-open")')
-        print('PASS chapter navigation, mobile focus trap, Escape, language switch and responsive menu reset')
-
-        page.goto(base + '/index.html?lang=en')
-        assert page.locator('#orbit-canvas').get_attribute('data-rendered') == 'true'
-        image_a = page.locator('#orbit-canvas').evaluate('(c) => c.toDataURL()')
-        page.wait_for_timeout(150)
-        assert image_a == page.locator('#orbit-canvas').evaluate('(c) => c.toDataURL()')
-        assert page.locator('#orbit-canvas').evaluate('''c => {
-          const data = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-          return data.some((v,i) => i % 4 === 3 && v > 0);
-        }''')
-        page.emulate_media(reduced_motion='no-preference')
-        page.wait_for_timeout(150)
-        assert image_a != page.locator('#orbit-canvas').evaluate('(c) => c.toDataURL()')
-        page.emulate_media(reduced_motion='reduce')
-        # Chromium dispatches media-query change listeners during rendering;
-        # wait until that handler has stopped the animation before sampling.
-        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-        still = page.locator('#orbit-canvas').evaluate('(c) => c.toDataURL()')
-        page.wait_for_timeout(150)
-        assert still == page.locator('#orbit-canvas').evaluate('(c) => c.toDataURL()')
-        fallback = context.new_page()
-        fallback.add_init_script("HTMLCanvasElement.prototype.getContext = function() { return null; }")
-        fallback.goto(base + '/index.html?lang=en')
-        assert fallback.locator('.orbit-fallback').evaluate('(el) => Number(getComputedStyle(el).opacity) > 0')
-        assert fallback.locator('h1').is_visible()
-        fallback.close()
-        print('PASS visible canvas, static reduced motion, live motion preference changes and CSS fallback')
-
-        # Test the requested chapter transitions through real scrolling.
-        page.goto(base + '/index.html?lang=en')
-        page.emulate_media(reduced_motion='no-preference')
-        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-        assert page.locator('#signal .section-shell').evaluate('(el) => parseFloat(getComputedStyle(el).opacity) < 1')
-        page.locator('#signal').evaluate("el => el.scrollIntoView({behavior:'instant',block:'start'})")
-        page.wait_for_function("document.querySelector('.chapter-comet.is-crossing') !== null")
-        assert page.locator('.chapter-comet').evaluate('(el) => getComputedStyle(el).pointerEvents') == 'none'
-        page.wait_for_function("getComputedStyle(document.querySelector('#signal .section-shell')).filter === 'blur(0px)'")
-        assert page.locator('#signal .section-shell').evaluate('(el) => parseFloat(getComputedStyle(el).opacity)') == 1
-        assert page.locator('#signal h2').is_visible()
-        page.wait_for_function("!document.querySelector('.chapter-comet').classList.contains('is-crossing')")
-        page.locator('#selected-research').evaluate("el => el.scrollIntoView({behavior:'instant',block:'start'})")
-        page.wait_for_function("document.querySelector('.chapter-comet.is-crossing') !== null")
-        assert page.locator('.chapter-comet').count() == 1
-        page.emulate_media(reduced_motion='reduce')
-        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-        assert page.locator('.chapter-comet').evaluate('(el) => getComputedStyle(el).display') == 'none'
-        assert page.locator('.chapter-comet.is-crossing').count() == 0
-        assert page.locator('#selected-research .section-shell').evaluate('(el) => getComputedStyle(el).filter') == 'none'
-        assert page.locator('#selected-research h2').is_visible()
-        no_overflow(page)
-        print('PASS scroll-triggered comet, blur-to-clear chapter reveal, cleanup and reduced-motion cancellation')
-
-        assert not external_requests, external_requests
-        assert not errors, errors
-        assert (ROOT / 'CNAME').read_text().strip() == 'baizey.rvosuke.com'
-        print('PASS no external page dependencies, no JavaScript errors; CNAME preserved')
-
-        # Routing disables the browser cache, so use a separate context with no
-        # interception to cover returning visitors rather than just cold loads.
-        with local_server(LegacyCacheHandler) as cached_base:
-            cached_context = browser.new_context(viewport={'width': 1440, 'height': 1000}, reduced_motion='reduce')
-            cached = cached_context.new_page()
-            cached.goto(cached_base + '/legacy-cache', wait_until='networkidle')
-            assert cached.evaluate('window.legacyCachedAsset === true')
-            assert cached.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(15, 23, 42)'
-            assert LegacyCacheHandler.legacy_requests == 4
-            for old_page in ('research.html', 'about.html'):
-                cached.goto(cached_base + '/' + old_page + '?lang=zh', wait_until='networkidle')
-                assert cached.title() == 'Warm legacy cache'
-            cached.goto(cached_base + '/index.html?lang=en', wait_until='networkidle')
-            assert cached.locator('.site-header').evaluate('(el) => getComputedStyle(el).position') == 'fixed'
-            assert cached.locator('.skip-link').evaluate('(el) => el.getBoundingClientRect().bottom <= 0')
-            assert cached.locator('h1').evaluate('(el) => el.getBoundingClientRect().bottom <= innerHeight')
-            assert cached.locator('#orbit-canvas').evaluate('(el) => el.getBoundingClientRect().top') == 0
-            assert cached.locator('[data-featured-research] .featured-card').count() == 2
-            assert cached.evaluate('typeof window.legacyCachedAsset === "undefined"')
-            cached.locator('[data-language-switch]').click()
-            assert cached.locator('.hero-title-accent').inner_text() == '到三维世界。'
-            cached.locator('.site-nav a[href*="research.html"]').click()
-            assert parse_qs(urlsplit(cached.url).query)['v'][0] == cached.locator('html').get_attribute('data-release')
-            assert cached.locator('.research-record').count() == 4
-            assert cached.locator('.site-header').evaluate('(el) => getComputedStyle(el).position') == 'fixed'
-            cached.locator('.site-nav a[href*="about.html"]').click()
-            assert cached.locator('h1').inner_text() == '白泽阳。'
-            assert cached.locator('.site-header').evaluate('(el) => getComputedStyle(el).position') == 'fixed'
-            assert LegacyCacheHandler.legacy_requests == 4
-            cached_context.close()
-        print('PASS warm legacy CSS/JS cache: all three pages load matching styles and functional scripts')
-        browser.close()
+        executable = os.environ.get(BROWSER.upper() + '_PATH')
+        if BROWSER == 'chromium' and not executable:
+            executable = shutil.which('chromium') or shutil.which('google-chrome')
+        with getattr(p, BROWSER).launch(headless=True, executable_path=executable) as browser:
+            print(f'Testing {BROWSER} {browser.version}', flush=True)
+            context = browser.new_context(color_scheme='light', reduced_motion='reduce', locale='en-US')
+            errors = []
+            requests = []
+            context.on('page', lambda child: child.on('pageerror', lambda error: errors.append(str(error))))
+            context.on('request', lambda request: requests.append(request.url))
+            context.on('response', lambda response: errors.append(response.url) if response.status >= 400 else None)
+            page = context.new_page()
+            page.set_default_timeout(7000)
+            responsive(page, base)
+            assert not any(url.endswith('.mp4') for url in requests)
+            cv = context.request.get(base + '/' + page.locator('[type="application/pdf"]').get_attribute('href'))
+            assert cv.ok and cv.body().startswith(b'%PDF')
+            publications(page, base)
+            navigation(page, base)
+            dialogs(page, base)
+            fallbacks(browser, page, base)
+            external = [url for url in requests if url.startswith('http') and not url.startswith(base + '/')]
+            assert not external, external
+            assert not errors, errors
+            print('PASS PDF, domain, no external page dependencies or script errors', flush=True)
 
 
 if __name__ == '__main__':
