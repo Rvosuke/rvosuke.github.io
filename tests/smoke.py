@@ -93,6 +93,7 @@ def responsive(page, base):
         assert page.locator('nav a[aria-current]').get_attribute('href') == '#about'
         assert page.locator('.site-header').evaluate('e => getComputedStyle(e).position') == 'sticky'
         assert page.locator('.profile-links a').count() == 4
+        expect(page.locator('#lim .venue')).to_have_text('Pattern Recognition (Accepted)')
         for item in (page.locator('#stream3d .venue'), page.locator('.honors li').filter(has_text='Stream3D')):
             expect(item).to_contain_text('ECCV Workshop 2026')
             expect(item.locator('.distinction')).to_have_text('Award Candidate')
@@ -149,7 +150,7 @@ def publications(page, base):
         assert row.locator('.authors sup').count() == work.get('equal', 0)
         assert row.locator('.resources a').evaluate_all('links => links.map(a => a.href)') == list(work['links'].values())
         expect(row.locator('.cite')).to_have_accessible_name(f"BibTeX ({work['name']})")
-        assert str(work['year']) in row.locator('.venue').inner_text()
+        assert work['venue'][0].format(year=work['year']) in row.locator('.venue').inner_text()
         assert row.locator('.summary').inner_text()
     assert '3DWM' in page.locator('#seeu .venue').inner_text()
     assert '2026' in page.locator('#experience').inner_text()
@@ -288,6 +289,8 @@ def dialogs(page, base):
         if work['id'] == 'stream3d':
             assert 'booktitle = {ECCV Workshop' in bib and 'OpenSUN3D' in bib
             assert 'note = {Award Candidate}' in bib and 'CVPR' not in bib
+        if work['id'] == 'lim':
+            assert 'journal = {Pattern Recognition}' in bib and 'note =' not in bib
         dialog.locator('.close').click()
     if BROWSER == 'chromium':
         page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
