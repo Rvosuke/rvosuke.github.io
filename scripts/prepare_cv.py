@@ -121,7 +121,7 @@ def create_cv():
         'kiwi': ('arXiv', 'Preprint'),
         'stream3d': ('ECCV Workshop', 'OpenSUN3D'),
         'seeu': ('ECCV Workshop', '3DWM'),
-        'lim': ('SSRN', 'Preprint'),
+        'lim': ('Pattern Recognition', 'Accepted'),
         'graphsplat': ('ACM Multimedia', 'Oral'),
         'stroke-seg': ('IET Image Processing', 'Top Viewed')
     }
