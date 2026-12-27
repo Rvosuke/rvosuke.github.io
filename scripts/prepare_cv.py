@@ -121,14 +121,15 @@ def create_cv():
         'kiwi': ('arXiv', 'Preprint'),
         'stream3d': ('ECCV Workshop', 'OpenSUN3D'),
         'seeu': ('ECCV Workshop', '3DWM'),
-        'lim': ('Pattern Recognition', 'Accepted'),
+        'lim': ('Pattern Recognition', '(Accepted)'),
         'graphsplat': ('ACM Multimedia', 'Oral'),
         'stroke-seg': ('IET Image Processing', 'Top Viewed')
     }
     y = 393
     for paper in works:
         venue, detail = labels[paper['id']]
-        label(y, venue, str(paper['year']) + (' · ' + detail if detail else ''))
+        extra = str(paper['year']) + (' · ' + detail if detail else '')
+        label(y, venue, detail if paper['id'] == 'lim' else extra)
         end = line(TEXT, y, paper['title'], 'Bold', 9.9, INK, paper['links']['paper'])
         if paper['id'] == 'stream3d':
             if end + 8 + pdfmetrics.stringWidth(award, 'Bold', 8.5) > RIGHT:

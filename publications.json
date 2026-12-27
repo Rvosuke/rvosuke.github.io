@@ -89,7 +89,7 @@
     "title": "Less is More: Fewer Gaussians for Better and Faster Rendering",
     "authors": ["Zeyang Bai", "Yunbiao Wang", "Jun Xiao"],
     "year": 2026,
-    "venue": ["Pattern Recognition · Accepted December 25, {year}", "Pattern Recognition · {year} 年 12 月 25 日已接收"],
+    "venue": ["Pattern Recognition (Accepted)", "Pattern Recognition (Accepted)"],
     "summary": [
       "LiM merges Gaussians that represent the same surface point across views. On RealEstate10K, it improves image quality and speeds up rendering by up to 1.6×.",
       "LiM 合并不同视角下对应同一表面点的高斯，在 RealEstate10K 上提升图像质量，渲染速度最高达到原来的 1.6 倍。"
@@ -102,8 +102,7 @@
     "bib": {
       "type": "article",
       "key": "bai2026less",
-      "journal": "Pattern Recognition",
-      "note": "Accepted December 25, 2026"
+      "journal": "Pattern Recognition"
     }
   },
   {
